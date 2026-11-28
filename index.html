@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050711">
+  <title>TwineLabs — Coming Soon</title>
+  <style>
+    :root {
+      --mx: 50%;
+      --my: 50%;
+      --rx: 0deg;
+      --ry: 0deg;
+      --violet: #9b73ff;
+      --blue: #607cff;
+      --cyan: #5deaff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      display: grid;
+      place-items: center;
+      color: #f7f8ff;
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(88, 128, 255, 0.08), transparent 22rem),
+        linear-gradient(145deg, #04050b 0%, #080712 48%, #05101a 100%);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .aurora {
+      position: fixed;
+      z-index: -3;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(90px);
+      will-change: transform;
+    }
+
+    .aurora-one {
+      width: 48vw;
+      height: 48vw;
+      min-width: 420px;
+      min-height: 420px;
+      top: -26%;
+      left: -10%;
+      background: rgba(116, 82, 255, 0.24);
+      animation: driftOne 18s ease-in-out infinite alternate;
+    }
+
+    .aurora-two {
+      width: 42vw;
+      height: 42vw;
+      min-width: 380px;
+      min-height: 380px;
+      right: -16%;
+      bottom: -24%;
+      background: rgba(62, 210, 255, 0.18);
+      animation: driftTwo 21s ease-in-out infinite alternate;
+    }
+
+    .aurora-three {
+      width: 32vw;
+      height: 32vw;
+      min-width: 300px;
+      min-height: 300px;
+      top: 22%;
+      right: 12%;
+      background: rgba(83, 106, 255, 0.12);
+      animation: driftThree 14s ease-in-out infinite alternate;
+    }
+
+    .grid-wrap {
+      position: fixed;
+      z-index: -2;
+      width: 130%;
+      height: 58%;
+      left: -15%;
+      bottom: -20%;
+      overflow: hidden;
+      perspective: 500px;
+      opacity: 0.34;
+      mask-image: linear-gradient(to bottom, transparent 3%, black 55%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .grid {
+      position: absolute;
+      inset: -55% -10% -25%;
+      transform: rotateX(62deg);
+      transform-origin: center top;
+      background-image:
+        linear-gradient(rgba(112, 147, 255, 0.11) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(112, 147, 255, 0.11) 1px, transparent 1px);
+      background-size: 54px 54px;
+      animation: gridMove 9s linear infinite;
+      mask-image: radial-gradient(ellipse at center, black 10%, transparent 72%);
+    }
+
+    .content {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform-style: preserve-3d;
+      animation: intro 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .logo-stage {
+      position: relative;
+      width: min(82vw, 760px);
+      height: clamp(145px, 20vh, 220px);
+      display: grid;
+      place-items: center;
+      perspective: 900px;
+      animation: levitate 5.5s ease-in-out infinite;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .logo-stage::before,
+    .logo-stage::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    .logo-stage::before {
+      width: 86%;
+      height: 58%;
+      background: radial-gradient(ellipse, rgba(120, 119, 255, 0.18), rgba(78, 221, 255, 0.06) 42%, transparent 72%);
+      filter: blur(24px);
+      animation: glowPulse 4s ease-in-out infinite;
+    }
+
+    .logo-stage::after {
+      width: 52%;
+      height: 16%;
+      bottom: -8%;
+      top: auto;
+      background: rgba(111, 108, 255, 0.13);
+      filter: blur(22px);
+      transform: translateX(-50%) scaleX(0.9);
+      animation: shadowPulse 5.5s ease-in-out infinite;
+    }
+
+    .logo {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      color: transparent;
+      background:
+        linear-gradient(105deg,
+          #bba7ff 8%,
+          #eeeaff 32%,
+          #82a8ff 52%,
+          #62edff 78%,
+          #d5d0ff 100%);
+      background-size: 180% 100%;
+      background-clip: text;
+      -webkit-background-clip: text;
+      font-size: clamp(48px, 9vw, 132px);
+      font-weight: 780;
+      line-height: 0.9;
+      letter-spacing: -0.075em;
+      text-wrap: nowrap;
+      text-shadow:
+        0 0 20px rgba(154, 115, 255, 0.24),
+        0 0 55px rgba(93, 234, 255, 0.12);
+      transform:
+        rotateX(var(--rx))
+        rotateY(var(--ry))
+        translateZ(24px);
+      transform-style: preserve-3d;
+      transition: transform 110ms linear;
+      will-change: transform;
+      animation: colorShift 7s ease-in-out infinite alternate;
+      user-select: none;
+    }
+
+    .coming-soon {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.34em;
+      margin-top: clamp(-4px, -0.5vh, 0px);
+      color: rgba(211, 216, 255, 0.92);
+      font-size: clamp(10px, 1.15vw, 14px);
+      font-weight: 700;
+      letter-spacing: 0.62em;
+      text-indent: 0.62em;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(109, 176, 255, 0.18);
+    }
+
+    .coming-soon span {
+      display: inline-block;
+      min-width: 0.62em;
+      opacity: 0;
+      filter: blur(7px);
+      animation: revealLetter 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .coming-soon span:nth-child(n) {
+      animation-delay: calc(0.55s + var(--i) * 0.055s);
+    }
+
+    .github-link {
+      position: fixed;
+      z-index: 6;
+      bottom: 24px;
+      left: 50%;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(211, 216, 255, 0.58);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      transform: translateX(-50%);
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .github-link:hover,
+    .github-link:focus-visible {
+      color: #82edff;
+      text-shadow: 0 0 14px rgba(93, 234, 255, 0.34);
+      outline: none;
+    }
+
+    .github-link svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .scan-line {
+      position: fixed;
+      z-index: 1;
+      width: 100%;
+      height: 1px;
+      top: -2%;
+      left: 0;
+      opacity: 0.16;
+      background: linear-gradient(90deg, transparent 10%, rgba(107, 226, 255, 0.55) 50%, transparent 90%);
+      box-shadow: 0 0 18px rgba(107, 226, 255, 0.16);
+      pointer-events: none;
+      animation: scan 9s ease-in-out infinite;
+    }
+
+    @keyframes intro {
+      from {
+        opacity: 0;
+        transform: scale(0.94) translateY(18px);
+        filter: blur(12px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes levitate {
+      0%, 100% { transform: translateY(4px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.012); }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(0.86); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    @keyframes shadowPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.8; }
+    }
+
+    @keyframes colorShift {
+      from { background-position: 0% 50%; }
+      to { background-position: 100% 50%; }
+    }
+
+    @keyframes revealLetter {
+      0% { opacity: 0; filter: blur(7px); transform: translateY(5px); }
+      70% { filter: blur(1px); }
+      100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+
+    @keyframes driftOne {
+      from { transform: translate3d(-4%, -2%, 0) scale(0.92); }
+      to { transform: translate3d(22%, 14%, 0) scale(1.18); }
+    }
+
+    @keyframes driftTwo {
+      from { transform: translate3d(8%, 4%, 0) scale(1.12); }
+      to { transform: translate3d(-24%, -12%, 0) scale(0.88); }
+    }
+
+    @keyframes driftThree {
+      from { transform: translate3d(8%, -8%, 0) scale(0.85); }
+      to { transform: translate3d(-16%, 14%, 0) scale(1.2); }
+    }
+
+    @keyframes gridMove {
+      to { background-position: 0 54px, 54px 0; }
+    }
+
+    @keyframes scan {
+      0%, 12% { top: -2%; }
+      48%, 62% { top: 102%; }
+      100% { top: -2%; }
+    }
+
+    @media (max-width: 620px) {
+      .logo-stage {
+        height: 150px;
+      }
+
+      .logo {
+        font-size: clamp(42px, 14.5vw, 82px);
+        letter-spacing: -0.065em;
+      }
+
+      .coming-soon {
+        gap: 0.18em;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+      }
+
+      .grid-wrap {
+        width: 180%;
+        left: -40%;
+      }
+    }
+
+    @media (max-height: 520px) {
+      .logo-stage {
+        height: 130px;
+      }
+
+      .logo {
+        font-size: clamp(42px, 10vh, 92px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      #particles {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="aurora aurora-one"></div>
+  <div class="aurora aurora-two"></div>
+  <div class="aurora aurora-three"></div>
+  <div class="grid-wrap"><div class="grid"></div></div>
+  <div class="scan-line"></div>
+
+  <main class="content" aria-label="TwineLabs Coming Soon">
+    <div class="logo-stage" id="logoStage">
+      <h1 class="logo" id="logo" data-text="TwineLabs">TwineLabs</h1>
+    </div>
+    <div class="coming-soon" id="comingSoon" aria-label="Coming Soon"></div>
+  </main>
+
+  <a class="github-link" href="https://github.com/bytwine" target="_blank" rel="noopener noreferrer" aria-label="Otwórz GitHub TwineLabs">
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M8 0C3.58 0 0 3.67 0 8.2c0 3.62 2.29 6.69 5.47 7.78.4.08.55-.18.55-.39 0-.19-.01-.83-.01-1.5-2.01.38-2.53-.85-2.69-1.63-.09-.23-.48-.85-.82-1.02-.28-.15-.68-.53-.01-.54.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.56 7.56 0 0 1 8 4.67c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.74.54 1.5 0 1.08-.01 1.95-.01 2.22 0 .21.15.47.55.39A8.2 8.2 0 0 0 16 8.2C16 3.67 12.42 0 8 0Z"/>
+    </svg>
+    <span>GitHub</span>
+  </a>
+
+  <script>
+    (() => {
+      const comingSoon = document.getElementById("comingSoon");
+      const canvas = document.getElementById("particles");
+      const context = canvas.getContext("2d", { alpha: true });
+
+      const label = "COMING SOON";
+      [...label].forEach((character, index) => {
+        const span = document.createElement("span");
+        span.textContent = character === " " ? "\u00a0" : character;
+        span.style.setProperty("--i", index);
+        comingSoon.appendChild(span);
+      });
+
+      const pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2, active: false };
+      const targetTilt = { x: 0, y: 0 };
+
+      window.addEventListener("pointermove", (event) => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        pointer.active = true;
+
+        document.documentElement.style.setProperty("--mx", `${event.clientX}px`);
+        document.documentElement.style.setProperty("--my", `${event.clientY}px`);
+
+        const normalizedX = event.clientX / window.innerWidth - 0.5;
+        const normalizedY = event.clientY / window.innerHeight - 0.5;
+        targetTilt.x = normalizedY * -7;
+        targetTilt.y = normalizedX * 9;
+        document.documentElement.style.setProperty("--rx", `${targetTilt.x}deg`);
+        document.documentElement.style.setProperty("--ry", `${targetTilt.y}deg`);
+      }, { passive: true });
+
+      window.addEventListener("pointerleave", () => {
+        pointer.active = false;
+        document.documentElement.style.setProperty("--rx", "0deg");
+        document.documentElement.style.setProperty("--ry", "0deg");
+      });
+
+      let particles = [];
+      let width = 0;
+      let height = 0;
+      let pixelRatio = 1;
+
+      function resizeCanvas() {
+        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * pixelRatio);
+        canvas.height = Math.floor(height * pixelRatio);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        const count = Math.min(90, Math.floor((width * height) / 14000));
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.12,
+          vy: (Math.random() - 0.5) * 0.12,
+          radius: Math.random() * 1.2 + 0.25,
+          alpha: Math.random() * 0.38 + 0.12,
+          hue: Math.random() > 0.5 ? 198 : 254
+        }));
+      }
+
+      function drawParticles() {
+        context.clearRect(0, 0, width, height);
+
+        for (const particle of particles) {
+          const dx = particle.x - pointer.x;
+          const dy = particle.y - pointer.y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+
+          if (pointer.active && distance < 150) {
+            const force = (150 - distance) / 150;
+            particle.x += (dx / Math.max(distance, 1)) * force * 0.75;
+            particle.y += (dy / Math.max(distance, 1)) * force * 0.75;
+          }
+
+          particle.x += particle.vx;
+          particle.y += particle.vy;
+
+          if (particle.x < -10) particle.x = width + 10;
+          if (particle.x > width + 10) particle.x = -10;
+          if (particle.y < -10) particle.y = height + 10;
+          if (particle.y > height + 10) particle.y = -10;
+
+          context.beginPath();
+          context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+          context.fillStyle = `hsla(${particle.hue}, 90%, 78%, ${particle.alpha})`;
+          context.fill();
+        }
+
+        requestAnimationFrame(drawParticles);
+      }
+
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+      resizeCanvas();
+      drawParticles();
+    })();
+  </script>
+</body>
+</html>
