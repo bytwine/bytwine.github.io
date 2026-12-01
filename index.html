@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#d7dfe2">
+  <meta name="theme-color" content="#090909">
   <title>twine — studio aplikacji</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --ink: #f4f4f2;
@@ -20,9 +20,20 @@
       --hero-y: 0px;
       --pointer-x: 0px;
       --pointer-y: 0px;
+      --accent: #f4f4f2;
     }
 
     * { box-sizing: border-box; }
+
+    ::selection {
+      color: #080808;
+      background: var(--accent);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+    }
 
     html {
       scroll-behavior: smooth;
@@ -35,10 +46,9 @@
       min-width: 320px;
       color: var(--ink);
       background:
-        radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.08), transparent 18rem),
-        radial-gradient(ellipse at 12% 78%, rgba(255,255,255,.035), transparent 24rem),
-        linear-gradient(145deg, #050505 0%, #090909 48%, #030303 100%);
-      font-family: "Syne", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+        radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.025), transparent 20rem),
+        linear-gradient(145deg, #090909 0%, #111111 52%, #080808 100%);
+      font-family: "Manrope", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
@@ -52,7 +62,7 @@
       left: -24rem;
       bottom: -27rem;
       border-radius: 50%;
-      background: radial-gradient(circle at 65% 35%, rgba(255,255,255,.12), rgba(100,100,100,.08) 36%, transparent 68%);
+      background: radial-gradient(circle at 65% 35%, rgba(255,255,255,.055), rgba(100,100,100,.035) 36%, transparent 68%);
       filter: blur(8px);
       animation: orb-left 16s ease-in-out infinite alternate;
     }
@@ -66,7 +76,7 @@
       right: -22rem;
       top: -20rem;
       border-radius: 50%;
-      background: radial-gradient(circle at 38% 68%, rgba(255,255,255,.08), rgba(120,120,120,.05) 38%, transparent 68%);
+      background: radial-gradient(circle at 38% 68%, rgba(255,255,255,.045), rgba(120,120,120,.025) 38%, transparent 68%);
       filter: blur(10px);
       animation: orb-right 19s ease-in-out infinite alternate;
     }
@@ -75,7 +85,7 @@
       position: fixed;
       z-index: 20;
       inset: 0;
-      opacity: .025;
+      opacity: .018;
       pointer-events: none;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
     }
@@ -86,13 +96,10 @@
       inset: 0;
       pointer-events: none;
       background:
-        repeating-linear-gradient(90deg, transparent 0 119px, rgba(255,255,255,.018) 120px),
-        repeating-linear-gradient(0deg, transparent 0 119px, rgba(255,255,255,.014) 120px),
-        linear-gradient(115deg, transparent 8%, rgba(255,255,255,.10) 38%, transparent 58%),
-        linear-gradient(165deg, transparent 45%, rgba(72,72,72,.10) 78%, transparent 96%);
-      background-size: 180% 180%, 140% 140%;
-      filter: blur(.2px);
-      animation: ambient-sweep 14s ease-in-out infinite alternate;
+        radial-gradient(ellipse at 68% 28%, rgba(255,255,255,.025), transparent 34rem),
+        linear-gradient(160deg, transparent 42%, rgba(255,255,255,.018) 62%, transparent 78%);
+      background-size: 100% 100%, 160% 160%;
+      animation: ambient-sweep 24s ease-in-out infinite alternate;
     }
 
     #energy-canvas {
@@ -101,6 +108,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      opacity: .18;
       pointer-events: none;
     }
 
@@ -129,6 +137,7 @@
       top: calc(50% - min(29vw, 380px));
       transform: rotateX(68deg) rotateZ(-12deg) translate3d(var(--pointer-x), var(--pointer-y), 0);
       animation: orbit-spin 18s linear infinite;
+      opacity: .36;
     }
 
     .orbit::before {
@@ -185,43 +194,59 @@
     .hero {
       overflow: hidden;
       place-items: center;
+      min-height: min(940px, 100svh);
+      padding: 100px max(28px, calc((100vw - 1280px) / 2)) 74px;
     }
 
     .hero-inner {
       position: relative;
       z-index: 2;
-      display: grid;
-      place-items: center;
-      padding-top: 72px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: 20px;
       transform: translateY(var(--hero-y));
       will-change: transform;
     }
 
     .eyebrow {
-      margin: 0 0 22px;
-      color: #aaa;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px 8px;
+      color: rgba(244,244,242,.6);
+      font-family: "DM Mono", monospace;
       font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .38em;
-      text-transform: uppercase;
+      font-weight: 400;
+      letter-spacing: .04em;
+      text-transform: none;
       opacity: 0;
       animation: enter-up 1s .35s cubic-bezier(.16,1,.3,1) forwards;
     }
 
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px rgba(255,255,255,.35);
+    }
+
     .glass-logo {
       position: relative;
-      width: auto;
+      width: 100%;
       height: auto;
-      display: grid;
-      place-items: center;
+      display: block;
       border: 0;
       border-radius: 0;
       background: transparent;
       box-shadow: none;
+      perspective: none;
       opacity: 0;
       transform: translateY(30px) scale(.94);
-      animation: hero-glass 1.5s .12s cubic-bezier(.16,1,.3,1) forwards,
-                 breathe 7s 1.62s ease-in-out infinite;
+      animation: hero-glass 1.15s .12s cubic-bezier(.16,1,.3,1) forwards;
     }
 
     .glass-logo::before {
@@ -232,28 +257,73 @@
       position: relative;
       z-index: 2;
       margin: 0;
-      padding-right: .08em;
-      color: #f7f7f5;
+      padding-right: .04em;
+      color: #f2f1e9;
       font-family: "Syne", "Helvetica Neue", sans-serif;
-      font-size: clamp(112px, 17vw, 260px);
-      font-weight: 700;
-      line-height: .78;
-      letter-spacing: -.09em;
-      text-shadow:
-        0 0 18px rgba(255,255,255,.12),
-        0 0 60px rgba(255,255,255,.07);
-      animation: shimmer 6s ease-in-out infinite,
-                 type-breathe 9s ease-in-out infinite;
+      font-size: clamp(130px, 25.5vw, 390px);
+      font-weight: 600;
+      line-height: .72;
+      letter-spacing: -.115em;
+      text-shadow: 0 10px 70px rgba(255,255,255,.055);
+      animation: none;
       user-select: none;
     }
 
-    .hero-caption {
-      margin: 28px 0 0;
-      color: #aaa;
-      font-size: clamp(16px, 1.5vw, 20px);
-      letter-spacing: -.02em;
+    .glass-logo h1::after {
+      content: ".";
+      color: var(--accent);
+      letter-spacing: -.12em;
+    }
+
+    .hero-bottom {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-top: 36px;
+      padding: 0 8px;
       opacity: 0;
-      animation: enter-up 1s .75s cubic-bezier(.16,1,.3,1) forwards;
+      animation: enter-up 1s .72s cubic-bezier(.16,1,.3,1) forwards;
+    }
+
+    .hero-caption {
+      max-width: 410px;
+      margin: 0;
+      color: rgba(244,244,242,.62);
+      font-size: clamp(15px, 1.35vw, 18px);
+      line-height: 1.7;
+      letter-spacing: -.025em;
+    }
+
+    .hero-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 30px;
+      padding: 0 0 10px;
+      color: #f4f4f2;
+      font-family: "DM Mono", monospace;
+      font-size: 11px;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,.3);
+      transition: color .25s ease, border-color .25s ease, gap .35s ease;
+    }
+
+    .hero-link span {
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+
+    .hero-link b {
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 400;
+    }
+
+    .hero-link:hover {
+      gap: 42px;
+      color: var(--accent);
+      border-color: var(--accent);
     }
 
     .scroll-cue {
@@ -293,18 +363,19 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      color: #888;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .28em;
+      color: rgba(244,244,242,.48);
+      font-family: "DM Mono", monospace;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: .035em;
       text-transform: uppercase;
     }
 
     .kicker::before {
       content: "";
-      width: 38px;
+      width: 18px;
       height: 1px;
-      background: #98a5a8;
+      background: var(--accent);
     }
 
     .manifesto h2 {
@@ -314,10 +385,11 @@
       line-height: .92;
       letter-spacing: -.075em;
       font-weight: 530;
+      font-family: "Syne", sans-serif;
     }
 
     .manifesto h2 em {
-      color: rgba(255,255,255,.38);
+      color: var(--accent);
       font-style: normal;
     }
 
@@ -352,11 +424,12 @@
       line-height: .82;
       letter-spacing: -.085em;
       font-weight: 700;
+      font-family: "Syne", sans-serif;
     }
 
     .chaos-statement span {
       display: block;
-      color: rgba(255,255,255,.28);
+      color: var(--accent);
       transform: translateX(clamp(20px, 12vw, 160px));
     }
 
@@ -414,6 +487,7 @@
       line-height: .92;
       letter-spacing: -.075em;
       font-weight: 700;
+      font-family: "Syne", sans-serif;
     }
 
     .stats-grid {
@@ -438,7 +512,10 @@
       line-height: .82;
       letter-spacing: -.09em;
       font-weight: 700;
+      font-family: "Syne", sans-serif;
     }
+
+    .stat:first-child strong { color: var(--accent); }
 
     .stat span {
       max-width: 230px;
@@ -467,6 +544,7 @@
       line-height: .92;
       letter-spacing: -.075em;
       font-weight: 700;
+      font-family: "Syne", sans-serif;
     }
 
     .log-head span {
@@ -581,6 +659,7 @@
       line-height: .78;
       letter-spacing: -.105em;
       font-weight: 700;
+      font-family: "Syne", sans-serif;
     }
 
     .finale h2 span {
@@ -690,6 +769,7 @@
       line-height: .95;
       letter-spacing: -.065em;
       font-weight: 530;
+      font-family: "Syne", sans-serif;
     }
 
     .features-head p {
@@ -711,38 +791,56 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border: 1px solid rgba(255,255,255,.10);
-      border-radius: 34px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
       background:
         linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.018)),
         rgba(255,255,255,.025);
-      backdrop-filter: blur(22px) saturate(140%);
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
-      box-shadow: 0 22px 50px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.10);
-      transition: transform .7s cubic-bezier(.16,1,.3,1), box-shadow .7s ease;
+      box-shadow: 0 22px 50px rgba(0,0,0,.24);
+      transition: transform .7s cubic-bezier(.16,1,.3,1), border-color .5s ease, box-shadow .7s ease;
     }
 
-    .feature-card:nth-child(2) { transform: translateY(52px); }
-    .feature-card:nth-child(3) { transform: translateY(104px); }
+    .feature-card::after {
+      content: "↗";
+      position: absolute;
+      right: 28px;
+      top: 28px;
+      color: var(--accent);
+      font-size: 19px;
+      opacity: .8;
+      transition: transform .35s ease, opacity .35s ease;
+    }
+
+    .feature-card:nth-child(2) { transform: translateY(34px); }
+    .feature-card:nth-child(3) { transform: translateY(68px); }
 
     .feature-card:hover {
       transform: translateY(-10px);
-      box-shadow: 0 32px 70px rgba(86,108,114,.14), inset 0 1px rgba(255,255,255,.72);
+      border-color: rgba(255,255,255,.4);
+      box-shadow: 0 32px 70px rgba(0,0,0,.4);
     }
 
-    .feature-card:nth-child(2):hover { transform: translateY(42px); }
-    .feature-card:nth-child(3):hover { transform: translateY(94px); }
+    .feature-card:hover::after {
+      transform: translate(3px, -3px);
+      opacity: 1;
+    }
+
+    .feature-card:nth-child(2):hover { transform: translateY(24px); }
+    .feature-card:nth-child(3):hover { transform: translateY(58px); }
 
     .feature-icon {
-      width: 58px;
-      height: 58px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(255,255,255,.72);
-      border-radius: 18px;
-      background: rgba(255,255,255,.35);
-      box-shadow: inset 0 1px rgba(255,255,255,.72);
-      font-size: 22px;
+      width: fit-content;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      color: var(--accent);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 99px;
+      background: rgba(255,255,255,.045);
+      font-family: "DM Mono", monospace;
+      font-size: 9px;
+      letter-spacing: .04em;
     }
 
     .feature-card h3 {
@@ -751,6 +849,7 @@
       line-height: 1;
       letter-spacing: -.055em;
       font-weight: 560;
+      font-family: "Syne", sans-serif;
     }
 
     .feature-card p {
@@ -775,10 +874,11 @@
       line-height: .88;
       letter-spacing: -.08em;
       font-weight: 530;
+      font-family: "Syne", sans-serif;
     }
 
     .closing h2 span {
-      color: rgba(255,255,255,.38);
+      color: var(--accent);
     }
 
     .cta {
@@ -787,21 +887,18 @@
       gap: 12px;
       min-height: 58px;
       padding: 0 22px;
-      color: #d4d4d2;
+      color: #11120e;
       text-decoration: none;
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 18px;
-      background: rgba(255,255,255,.07);
-      box-shadow: 0 16px 36px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.12);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      transition: .35s ease;
+      border: 1px solid var(--accent);
+      border-radius: 99px;
+      background: var(--accent);
+      box-shadow: 0 12px 30px rgba(255,255,255,.1);
+      transition: transform .35s ease, box-shadow .35s ease;
     }
 
     .cta:hover {
       transform: translateY(-4px) scale(1.02);
-      background: rgba(255,255,255,.62);
-      box-shadow: 0 22px 46px rgba(85,108,114,.14);
+      box-shadow: 0 18px 42px rgba(255,255,255,.12);
     }
 
     .reveal {
@@ -831,7 +928,7 @@
       border-radius: 50%;
       pointer-events: none;
       transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(255,255,255,.075), transparent 68%);
+      background: radial-gradient(circle, rgba(255,255,255,.045), transparent 68%);
       mix-blend-mode: screen;
       opacity: 0;
       transition: opacity .45s ease;
@@ -973,10 +1070,11 @@
       z-index: 4;
       right: max(24px, calc((100vw - 1120px) / 2));
       top: 42px;
-      color: rgba(255,255,255,.24);
+      color: rgba(244,244,242,.38);
+      font-family: "DM Mono", monospace;
       font-size: 10px;
-      font-weight: 800;
-      letter-spacing: .28em;
+      font-weight: 400;
+      letter-spacing: .04em;
       writing-mode: vertical-rl;
       text-transform: uppercase;
     }
@@ -1049,9 +1147,36 @@
       padding: 100px max(24px, calc((100vw - 1120px) / 2));
     }
 
+    .visual-intro {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 30px;
+      margin-bottom: 14px;
+    }
+
+    .visual-intro h2 {
+      max-width: 700px;
+      margin: 18px 0 0;
+      font-size: clamp(48px, 7vw, 86px);
+      line-height: .9;
+      letter-spacing: -.075em;
+      font-weight: 650;
+    }
+
+    .visual-intro p {
+      max-width: 270px;
+      margin: 0 0 6px;
+      color: rgba(244,244,242,.52);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
     .photo-main,
     .photo-side {
       position: relative;
+      margin: 0;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,.11);
       background: #111;
@@ -1251,6 +1376,13 @@
     }
 
     @media (max-width: 820px) {
+      .hero {
+        padding-right: 32px;
+        padding-left: 32px;
+      }
+      .hero-bottom {
+        align-items: flex-start;
+      }
       .manifesto { padding-top: 110px; }
       .chaos { min-height: 95svh; padding-top: 100px; padding-bottom: 100px; }
       .chaos-grid { min-height: 620px; }
@@ -1266,6 +1398,11 @@
         padding-top: 80px;
         padding-bottom: 80px;
       }
+      .visual-intro {
+        display: block;
+        margin-bottom: 12px;
+      }
+      .visual-intro p { margin-top: 20px; }
       .photo-main { height: 58svh; }
       .photo-side { height: 42svh; margin: 0; }
       .stats-grid { grid-template-columns: 1fr; }
@@ -1290,11 +1427,25 @@
     }
 
     @media (max-width: 520px) {
-      .glass-logo { width: auto; height: auto; }
-      .glass-logo h1 { font-size: clamp(92px, 28vw, 132px); }
-      .hero-caption { text-align: center; }
+      .hero {
+        min-height: 92svh;
+        padding: 90px 22px 72px;
+      }
+      .glass-logo { width: 100%; }
+      .glass-logo h1 { font-size: clamp(104px, 25vw, 152px); }
+      .hero-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 24px;
+        margin-top: 26px;
+        padding: 0 4px;
+      }
+      .hero-caption { max-width: 340px; text-align: left; }
+      .hero-link { gap: 18px; }
       .manifesto h2 { font-size: 50px; }
       .manifesto-copy { margin-top: 40px; }
+      .finale h2 { font-size: clamp(44px, 14vw, 76px); }
+      .section-index { right: 14px; top: 24px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1332,151 +1483,163 @@
     <section class="hero" id="top">
       <div class="section-index">01 / Hello</div>
       <div class="hero-inner">
-        <p class="eyebrow">Studio aplikacji</p>
+        <p class="eyebrow">Niezależne studio aplikacji · Polska</p>
         <div class="glass-logo">
-          <h1>twine</h1>
+          <h1 aria-label="twine">twine</h1>
         </div>
-        <p class="hero-caption">Tworzymy cyfrowe doświadczenia, które mają znaczenie.</p>
+        <div class="hero-bottom">
+          <p class="hero-caption">Pomysły z notatek zamieniamy w aplikacje. Zwykle po drodze znika kilka tysięcy puszek.</p>
+          <a class="hero-link" href="#vision"><span>Zobacz, co dłubiemy</span><b aria-hidden="true">↘</b></a>
+        </div>
       </div>
       <a class="scroll-cue" href="#studio">Przewiń</a>
     </section>
 
     <div class="marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>Product design</span>
-        <span>Digital experiences</span>
-        <span>Creative technology</span>
-        <span>Mobile applications</span>
-        <span>Product design</span>
-        <span>Digital experiences</span>
-        <span>Creative technology</span>
-        <span>Mobile applications</span>
+        <span>Pomysł</span>
+        <span>Projekt</span>
+        <span>Kod</span>
+        <span>Jeszcze jedna iteracja</span>
+        <span>Pomysł</span>
+        <span>Projekt</span>
+        <span>Kod</span>
+        <span>Jeszcze jedna iteracja</span>
       </div>
     </div>
 
     <section class="manifesto" id="studio">
       <div class="section-index">02 / Studio</div>
       <div class="manifesto-inner">
-        <div class="kicker reveal">Twine studio / mały chaos, duży smak</div>
-        <h2 class="reveal">Tworzymy rzeczy, <em>których nie da się scrollować obojętnie.</em></h2>
-        <p class="manifesto-copy reveal">Bez sztywnego schematu i korporacyjnego beżu. Dobry UI, podkręcone animacje i technologie, które po prostu działają.</p>
+        <div class="kicker reveal">01 — O co chodzi</div>
+        <h2 class="reveal">Z notatki w telefonie<br><em>do czegoś, co działa.</em></h2>
+        <p class="manifesto-copy reveal">Twine to małe, niezależne studio. Robimy własne aplikacje — od pierwszego szkicu, przez kod, aż po moment, gdy ktoś poza nami chce ich używać.</p>
       </div>
     </section>
 
     <section class="chaos" aria-label="Nasza filozofia">
       <div class="section-index">03 / Energy</div>
       <div class="chaos-grid">
-        <h2 class="chaos-statement reveal">Mało szumu.<span>Dużo efektu.</span></h2>
+        <h2 class="chaos-statement reveal">Zaczyna się od<br><span>„a gdyby tak...”</span></h2>
         <div class="chaos-note reveal">
-          <strong>100%</strong>
-          <small>naszego attention do detail</small>
+          <strong>03:47</strong>
+          <small>„dobra, jeszcze jeden commit”</small>
         </div>
         <div class="orbit-card reveal"><span>keep it weird</span></div>
       </div>
     </section>
 
     <div class="build-strip" aria-label="Zakres prac">
-      <article><b>01</b><span>Idea<br>-> shape</span></article>
-      <article><b>02</b><span>Design<br>-> feeling</span></article>
-      <article><b>03</b><span>Code<br>-> motion</span></article>
-      <article><b>04</b><span>Launch<br>-> wow</span></article>
+      <article><b>01</b>      <span>Pomysł<br>→ prototyp</span></article>
+      <article><b>02</b>      <span>Prototyp<br>→ interfejs</span></article>
+      <article><b>03</b>      <span>Kod<br>→ ruch</span></article>
+      <article><b>04</b>      <span>Publikacja<br>→ następny pomysł</span></article>
     </div>
 
-    <section class="visual-story" aria-label="Dopracowane doświadczenia cyfrowe">
+    <section class="visual-story" aria-label="Kulisy pracy nad aplikacjami">
       <div class="section-index">04 / Craft</div>
+      <header class="visual-intro reveal">
+        <div>
+          <div class="kicker">03 — Zza ekranu</div>
+          <h2>Tak to wygląda,<br>zanim wszystko kliknie.</h2>
+        </div>
+        <p>Trochę kodu, trochę chaosu. I ten moment, kiedy nagle wszystko klika.</p>
+      </header>
       <figure class="photo-main reveal">
-        <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1400&q=90" alt="Laptop i ekran z kodem wciemnionej przestrzeni">
+        <img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1400&q=90" alt="Kod na ekranie laptopa w przyciemnionej przestrzeni" loading="lazy" decoding="async">
         <figcaption class="photo-label">Late-night build / 01</figcaption>
       </figure>
       <figure class="photo-side reveal">
-        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=90" alt="Zaprogramowany laptop w przytulnym biurze">
+        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=90" alt="Zaprogramowany laptop w przytulnym biurze" loading="lazy" decoding="async">
         <figcaption class="photo-label">VS Code hours / 02</figcaption>
       </figure>
     </section>
 
     <section class="features" id="vision">
-      <div class="section-index">05 / Process</div>
+      <div class="section-index">05 / Prototypes</div>
       <div>
         <header class="features-head reveal">
           <div>
-            <div class="kicker">Jak to robimy</div>
-            <h2>Od „hej, a gdyby”<br>do „wow, działa”.</h2>
+            <div class="kicker">04 — Stół roboczy</div>
+            <h2>Pomysły po<br>godzinach.</h2>
           </div>
-          <p>Każdy detal ma służyć ludziom — od pierwszego dotknięcia po codzienną rutynę.</p>
+          <p>Nie udajemy portfolio dla klientów. To nasze własne pomysły — rozgrzebane, testowane i czasem kończone o absurdalnej porze.</p>
         </header>
 
         <div class="feature-grid">
           <article class="feature-card reveal">
-            <div class="feature-icon" aria-hidden="true">01</div>
-            <h3>Mniej<br>standardu.</h3>
-            <p>Szukamy własnego charakteru zamiast kolejnego generycznego layoutu.</p>
+            <div class="feature-icon" aria-hidden="true">CONCEPT / 01</div>
+            <h3>Soft<br>Spot</h3>
+            <p>Mapa spokojnych miejsc do pracy. Bez „top 10 coworków” — po prostu dobry stolik i gniazdko.</p>
           </article>
 
           <article class="feature-card reveal">
-            <div class="feature-icon" aria-hidden="true">02</div>
-            <h3>Więcej<br>feel.</h3>
-            <p>Ruch, typografia i detal — wszystko ma tworzyć jedną, spójną vibę.</p>
+            <div class="feature-icon" aria-hidden="true">CONCEPT / 02</div>
+            <h3>Side<br>Quest</h3>
+            <p>Małe zadania na prawdziwe życie. Mniej streaków, więcej powodów, żeby wyjść z domu.</p>
           </article>
 
           <article class="feature-card reveal">
-            <div class="feature-icon" aria-hidden="true">03</div>
-            <h3>Zero<br>fluffu.</h3>
-            <p>Wchodzimy głęboko w produkt i kończymy dopiero wtedy, gdy jest naprawdę gładki.</p>
+            <div class="feature-icon" aria-hidden="true">CONCEPT / 03</div>
+            <h3>Low<br>Battery</h3>
+            <p>Muzyczny timer do skupienia. Wkładasz słuchawki, znika świat, wracasz z gotowym buildem.</p>
           </article>
         </div>
       </div>
     </section>
 
     <section class="lab-stats" aria-label="Twine lab">
+      <div class="section-index">06 / After hours</div>
       <div>
-        <div class="kicker reveal">Twine lab / liczby z nocy</div>
-        <h2 class="reveal">Fuel, musy i commit history.</h2>
+        <div class="kicker reveal">05 — Notatki z nocnej zmiany</div>
+        <h2 class="reveal">Stan: jeszcze<br>jedna poprawka.</h2>
         <div class="stats-grid">
           <article class="stat reveal">
             <strong>3 847</strong>
-            <span>puszek energii podczas życia dwóch kolejnych peterek i jednego bardzo ambitnego weekendu.</span>
+            <span>puszek energoli. Licznik jest zmyślony, zmęczenie po nocnych buildach — nie.</span>
           </article>
           <article class="stat reveal">
-            <strong>42k</strong>
-            <span>linijek eksperymentów, które zaczęły się od „no quick check” i skończyły o 4:12.</span>
+            <strong>0</strong>
+            <span>wymyślonych klientów. To nasze koncepcje, nie udawane case studies.</span>
           </article>
           <article class="stat reveal">
-            <strong>∞</strong>
-            <span>pomysłów na to, jak sprawić, żeby kolejny ekran był jeszcze bardziej twine.</span>
+            <strong>2px</strong>
+            <span>różnicy, którą ktoś zauważy. My zauważymy. I pewnie poprawimy.</span>
           </article>
         </div>
       </div>
     </section>
 
     <section class="log" aria-label="Log pracy">
+      <div class="section-index">07 / The process</div>
       <div>
         <header class="log-head reveal">
           <div>
-            <div class="kicker">Build log</div>
-            <h2>Co dzieje się<br>po godzinach.</h2>
+            <div class="kicker">06 — Jak pracujemy</div>
+            <h2>Od pierwszego szkicu<br>do „dobra, shipujemy”.</h2>
           </div>
-          <span>live from the lab</span>
+          <span>notatki, nie roadmapa</span>
         </header>
         <div class="log-list reveal">
-          <article class="log-row"><time>02:14</time><strong>Motion pass poprawiony 6. raz</strong><small>in progress</small></article>
-          <article class="log-row"><time>03:08</time><strong>GitHub, VS Code i jedna tablica pełna chaosu</strong><small>locked in</small></article>
-          <article class="log-row"><time>04:12</time><strong>Nowy screenshot wygląda podejrzanie dobrze</strong><small>shipped</small></article>
-          <article class="log-row"><time>04:44</time><strong>Jeszcze jedna puszka, bo teraz to już rytuał</strong><small>fueling</small></article>
+          <article class="log-row"><time>01 / szkic</time><strong>Zaczynamy od ekranu, nie od decka.</strong><small>notes</small></article>
+          <article class="log-row"><time>02 / build</time><strong>Przyciski mają działać. Szokujące, wiemy.</strong><small>code</small></article>
+          <article class="log-row"><time>03 / polish</time><strong>Ruszamy piksele, aż całość zaczyna klikać.</strong><small>details</small></article>
+          <article class="log-row"><time>04 / ship</time><strong>Wypuszczamy. Potem i tak mamy jeszcze jeden pomysł.</strong><small>repeat</small></article>
         </div>
       </div>
     </section>
 
     <section class="closing" id="contact">
-      <div class="section-index">06 / Contact</div>
+      <div class="section-index">08 / Contact</div>
       <div class="closing-inner reveal">
-        <div class="kicker" style="justify-content:center">Masz pomysł? Weźmy go na serio.</div>
-        <h2>Zróbmy coś,<br><span>o czym się mówi.</span></h2>
-        <a class="cta" href="mailto:hello@twine.studio">Wyślij pomysł <span aria-hidden="true">↗</span></a>
+        <div class="kicker" style="justify-content:center">Zanim pomysł ucieknie do kolejnej notatki</div>
+        <h2>Masz dziwny pomysł?<br><span>Najlepiej.</span></h2>
+        <a class="cta" href="mailto:hello@twine.studio">Napisz po prostu „hej” <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
     <section class="finale" aria-label="Zakończenie">
-      <div class="section-index">07 / Outro</div>
+      <div class="section-index">09 / Outro</div>
       <div class="finale-inner reveal">
         <div class="smiley-logo" aria-label="Twine uśmiechnięte logo sprejowe">
           <svg viewBox="0 0 240 240" role="img" aria-hidden="true">
@@ -1560,7 +1723,7 @@
         let color = "#d4d4d4";
         if (token.startsWith('"') || token.startsWith("'")) color = "#ce9178";
         else if (codeKeywords.has(token)) color = "#c586c0";
-        else if (/^\d/.test(token)) color = "#b5cea8";
+        else if (/^\d/.test(token)) color = "#e5c07b";
         else if (["createStudio", "import", "animate", "craft"].includes(token)) color = "#dcdcaa";
         else if (["idea", "motion", "experience", "duration", "ease", "detail", "sleep", "energy", "vibe", "cans"].includes(token)) color = "#9cdcfe";
         else if (/^[{}()[\].,;:=<>+\-*/]$/.test(token)) color = "#bdbdbd";
@@ -1615,6 +1778,8 @@
             loader.classList.add("done");
             document.body.classList.add("page-reveal");
             codeIntro.classList.add("done");
+            resizeCanvas();
+            drawEnergy();
           }, 1600);
           return;
         }
@@ -1717,8 +1882,6 @@
     }
 
     addEventListener("resize", resizeCanvas, { passive: true });
-    resizeCanvas();
-    drawEnergy();
 
     document.querySelectorAll(".photo-main, .photo-side").forEach((photo) => {
       photo.addEventListener("pointermove", (event) => {
