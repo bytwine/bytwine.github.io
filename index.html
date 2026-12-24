@@ -19,449 +19,240 @@
     text-align: center;
     overflow: hidden;
     position: relative;
-  }
-
-  /* cinematic letterbox bars */
-  .bar {
-    position: fixed;
-    left: 0; right: 0;
-    height: 11vh;
-    background: #000;
-    z-index: 5;
-    pointer-events: none;
-  }
-  .bar-top    { top: 0;    animation: barTop 11s cubic-bezier(.7,0,.2,1) both; }
-  .bar-bottom { bottom: 0; animation: barBottom 11s cubic-bezier(.7,0,.2,1) both; }
-  @keyframes barTop {
-    0%, 72%  { transform: translateY(0); }
-    100%     { transform: translateY(-101%); }
-  }
-  @keyframes barBottom {
-    0%, 72%  { transform: translateY(0); }
-    100%     { transform: translateY(101%); }
-  }
-
-  /* film progress line */
-  .progress {
-    position: fixed;
-    left: 0; bottom: 0;
-    height: 2px;
-    width: 100%;
-    background: rgba(255,255,255,.14);
-    z-index: 6;
-  }
-  .progress i {
-    display: block;
-    height: 100%;
-    width: 0;
-    background: #fff;
-    box-shadow: 0 0 10px rgba(255,255,255,.8);
-    animation: progress 10.5s linear both;
-  }
-  @keyframes progress { to { width: 100%; } }
-
-  .glow {
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(circle at 50% 46%,
-      rgba(255,255,255,.20), rgba(255,255,255,.05) 34%, transparent 62%);
-    opacity: 0;
-    pointer-events: none;
-    animation: glowIn 10.5s ease both;
-  }
-  @keyframes glowIn {
-    0%   { opacity: 0; transform: scale(.55); }
-    28%  { opacity: 1; transform: scale(1.12); }
-    55%  { opacity: .55; transform: scale(1); }
-    100% { opacity: .75; transform: scale(1.05); }
-  }
-
-  #stars {
-    position: fixed;
-    inset: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-  }
-
-  main {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    animation: camera 10.5s cubic-bezier(.6,0,.2,1) both;
-    will-change: transform;
-  }
-  @keyframes camera {
-    0%   { transform: scale(1.55); }
-    30%  { transform: scale(1.55); }
-    58%  { transform: scale(1); }
-    100% { transform: scale(1); }
-  }
-
-  .orbit-wrap {
-    position: relative;
-    width: clamp(170px, 38vw, 270px);
-    height: clamp(170px, 38vw, 270px);
-    display: grid;
-    place-items: center;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
-  .rays {
-    position: absolute;
-    inset: -42%;
-    border-radius: 50%;
-    background: repeating-conic-gradient(
-      from 0deg,
-      rgba(255,255,255,.10) 0deg 5deg,
-      transparent 5deg 18deg);
-    -webkit-mask-image: radial-gradient(circle, transparent 26%, #000 46%, transparent 70%);
-            mask-image: radial-gradient(circle, transparent 26%, #000 46%, transparent 70%);
-    opacity: 0;
-    animation: rays 10.5s ease both;
+
+  /* subtle moving grid, no space stuff */
+  .grid {
+    position: fixed;
+    inset: -60px;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 72px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 72px);
+    animation: gridMove 9s linear both;
+    pointer-events: none;
   }
-  @keyframes rays {
-    0%, 16%  { opacity: 0; transform: rotate(0deg) scale(.6); }
-    34%      { opacity: 1; transform: rotate(38deg) scale(1); }
-    62%      { opacity: .35; transform: rotate(74deg) scale(1.04); }
-    100%     { opacity: .18; transform: rotate(96deg) scale(1.04); }
+  @keyframes gridMove {
+    0%   { transform: translate(0,0); opacity: 0; }
+    12%  { opacity: 1; }
+    78%  { opacity: 1; }
+    100% { transform: translate(72px,72px); opacity: 0; }
   }
-  .ring {
-    position: absolute;
+
+  /* white flash cuts, like a trailer */
+  .flash {
+    position: fixed;
     inset: 0;
-    border: 1px dashed rgba(255,255,255,.38);
-    border-radius: 50%;
-    animation: ringIn 10.5s cubic-bezier(.2,.8,.2,1) both,
-               spin 30s linear 3.4s infinite;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+    animation: flash 9s steps(1) both;
   }
-  .ring::before, .ring::after {
-    content: "";
+  @keyframes flash {
+    0%, 31.9% { opacity: 0; }
+    32%       { opacity: .9; }
+    33.5%     { opacity: 0; }
+    47.9%     { opacity: 0; }
+    48%       { opacity: .7; }
+    49.5%     { opacity: 0; }
+    71.9%     { opacity: 0; }
+    72%       { opacity: 1; }
+    74%       { opacity: 0; }
+    100%      { opacity: 0; }
+  }
+
+  .stage {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+
+  /* --- scene 1: abstract shapes --- */
+  .shapes {
     position: absolute;
+    width: clamp(220px, 52vw, 380px);
+    height: clamp(220px, 52vw, 380px);
+    animation: shapesOut 9s ease both;
+  }
+  @keyframes shapesOut {
+    0%, 30%  { opacity: 1; transform: scale(1); }
+    38%, 100% { opacity: 0; transform: scale(1.6); }
+  }
+  .shape { position: absolute; }
+  .circle {
+    inset: 12%;
+    border: clamp(6px, 1.6vw, 12px) solid #fff;
+    border-radius: 50%;
+    animation: circleIn 2.9s cubic-bezier(.2,.9,.25,1.2) both;
+  }
+  @keyframes circleIn {
+    0%   { transform: scale(0); opacity: 0; }
+    35%  { transform: scale(1.12); opacity: 1; }
+    55%  { transform: scale(.94); }
+    75%  { transform: scale(1.04); }
+    100% { transform: scale(1) rotate(90deg); opacity: 1; }
+  }
+  .square {
+    inset: 27%;
+    background: #fff;
+    animation: squareIn 2.9s cubic-bezier(.2,.9,.25,1.2) .25s both;
+  }
+  @keyframes squareIn {
+    0%   { transform: scale(0) rotate(0deg); opacity: 0; }
+    40%  { transform: scale(1.15) rotate(50deg); opacity: 1; }
+    100% { transform: scale(1) rotate(45deg); opacity: 1; }
+  }
+  .bar-shape {
+    left: 50%; top: 50%;
+    width: 130%; height: clamp(10px, 2.6vw, 20px);
+    background: #fff;
+    transform-origin: center;
+    animation: barIn 2.9s cubic-bezier(.7,0,.2,1) .55s both;
+  }
+  @keyframes barIn {
+    0%   { transform: translate(-50%,-50%) rotate(-24deg) scaleX(0); opacity: 0; }
+    45%  { transform: translate(-50%,-50%) rotate(-24deg) scaleX(1); opacity: 1; }
+    100% { transform: translate(-50%,-50%) rotate(-24deg) scaleX(1); opacity: 1; }
+  }
+  .dot-shape {
+    width: clamp(26px, 6vw, 46px); height: clamp(26px, 6vw, 46px);
     border-radius: 50%;
     background: #fff;
-    box-shadow: 0 0 14px rgba(255,255,255,.95);
+    right: 2%; top: 6%;
+    animation: dotIn 2.9s cubic-bezier(.2,.9,.3,1.6) .8s both;
   }
-  .ring::before { width: 8px; height: 8px; top: -4px; left: 50%; }
-  .ring::after  { width: 4px; height: 4px; bottom: 12%; right: 6%; opacity: .85; }
-  .ring-inner {
+  @keyframes dotIn {
+    0%   { transform: scale(0); opacity: 0; }
+    50%  { transform: scale(1.5); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* --- scene 2: TWINE INC. slams in, then leaves --- */
+  .title {
     position: absolute;
-    inset: 13%;
-    border: 1px solid rgba(255,255,255,.16);
-    border-radius: 50%;
-    animation: ringIn 10.5s cubic-bezier(.2,.8,.2,1) .35s both,
-               spinRev 20s linear 3.8s infinite;
+    animation: titleOut 9s ease both;
   }
-  @keyframes ringIn {
-    0%, 18%  { opacity: 0; transform: scale(.35); }
-    38%, 100% { opacity: 1; transform: scale(1); }
+  @keyframes titleOut {
+    0%, 68%   { opacity: 1; transform: scale(1); filter: blur(0); }
+    78%, 100% { opacity: 0; transform: scale(1.35); filter: blur(14px); }
   }
-  @keyframes spin    { to { rotate: 360deg; } }
-  @keyframes spinRev { to { rotate: -360deg; } }
-
-  .star {
-    width: clamp(84px, 19vw, 150px);
-    height: auto;
-    filter: drop-shadow(0 0 30px rgba(255,255,255,.65));
-    animation: starFilm 10.5s cubic-bezier(.2,.8,.2,1) both,
-               pulse 3.4s ease-in-out 10.5s infinite;
-    transform-origin: center;
-    transition: filter .3s ease;
-  }
-  .orbit-wrap:hover .star { filter: drop-shadow(0 0 48px rgba(255,255,255,.95)); }
-  .orbit-wrap.burst .star { animation: burst .85s cubic-bezier(.2,.8,.2,1); }
-  @keyframes starFilm {
-    0%   { opacity: 0; transform: scale(.02) rotate(-160deg); }
-    14%  { opacity: 1; transform: scale(1.5) rotate(28deg); }
-    24%  { transform: scale(.88) rotate(-6deg); }
-    34%  { transform: scale(1.14) rotate(0deg); }
-    58%  { transform: scale(1) rotate(0deg); }
-    100% { opacity: 1; transform: scale(1) rotate(0deg); }
-  }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1) rotate(0deg); }
-    50%      { transform: scale(1.07) rotate(4deg); }
-  }
-  @keyframes burst {
-    0%   { transform: scale(1) rotate(0deg); }
-    35%  { transform: scale(1.5) rotate(140deg); }
-    100% { transform: scale(1) rotate(360deg); }
-  }
-
   h1 {
-    margin-top: 26px;
-    font-size: clamp(3rem, 10vw, 6.4rem);
-    font-weight: 650;
-    letter-spacing: -0.025em;
-    line-height: 1.02;
+    font-size: clamp(3.4rem, 13vw, 9rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: .95;
     white-space: nowrap;
   }
   h1 span {
     display: inline-block;
     opacity: 0;
-    background: linear-gradient(100deg, #fff 35%, #8f8f8f 50%, #fff 65%);
-    background-size: 220% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    animation: letterIn .9s cubic-bezier(.2,.9,.25,1.25) both,
-               shine 5.5s ease-in-out 9s infinite;
+    animation: slam .55s cubic-bezier(.2,.9,.25,1.3) both;
   }
-  h1 span:nth-child(1)  { animation-delay: 4.15s, 9s; }
-  h1 span:nth-child(2)  { animation-delay: 4.27s, 9s; }
-  h1 span:nth-child(3)  { animation-delay: 4.39s, 9s; }
-  h1 span:nth-child(4)  { animation-delay: 4.51s, 9s; }
-  h1 span:nth-child(5)  { animation-delay: 4.63s, 9s; }
-  h1 span:nth-child(6)  { animation-delay: 4.75s, 9s; }
-  h1 span:nth-child(7)  { animation-delay: 4.87s, 9s; }
-  h1 span:nth-child(8)  { animation-delay: 4.99s, 9s; }
-  h1 span:nth-child(9)  { animation-delay: 5.11s, 9s; }
-  h1 span:nth-child(10) { animation-delay: 5.23s, 9s; }
-  @keyframes letterIn {
-    from { opacity: 0; transform: translateY(54px) rotate(5deg) scale(.7); filter: blur(10px); }
-    to   { opacity: 1; transform: translateY(0) rotate(0) scale(1); filter: blur(0); }
+  h1 span:nth-child(1) { animation-delay: 3.05s; }
+  h1 span:nth-child(2) { animation-delay: 3.22s; }
+  h1 span:nth-child(3) { animation-delay: 3.39s; }
+  h1 span:nth-child(4) { animation-delay: 3.56s; }
+  h1 span:nth-child(5) { animation-delay: 3.73s; }
+  @keyframes slam {
+    0%   { opacity: 0; transform: translateY(-70px) scale(1.7) rotate(-4deg); filter: blur(10px); }
+    60%  { opacity: 1; transform: translateY(6px) scale(.96) rotate(1deg); filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
   }
-  @keyframes shine {
-    0%, 100% { background-position: 115% 0; }
-    50%      { background-position: -15% 0; }
+  .inc {
+    margin-top: 14px;
+    font-size: clamp(1.2rem, 4.4vw, 2.4rem);
+    font-weight: 600;
+    opacity: 0;
+    animation: incIn 1.2s cubic-bezier(.2,.8,.2,1) 4.35s both;
   }
-
-  .line {
-    width: min(420px, 68vw);
-    height: 1px;
-    margin-top: 30px;
-    background: linear-gradient(90deg, transparent, #fff, transparent);
+  @keyframes incIn {
+    from { opacity: 0; letter-spacing: .1em; text-indent: .1em; transform: translateY(22px); }
+    to   { opacity: 1; letter-spacing: .62em; text-indent: .62em; transform: translateY(0); }
+  }
+  .title-line {
+    width: min(520px, 76vw);
+    height: 3px;
+    margin: 30px auto 0;
+    background: #fff;
     transform: scaleX(0);
-    animation: lineIn 1.4s cubic-bezier(.2,.8,.2,1) 6.1s both;
+    animation: lineIn .9s cubic-bezier(.7,0,.2,1) 4.7s both;
   }
   @keyframes lineIn { to { transform: scaleX(1); } }
 
-  .coming {
-    margin-top: 28px;
-    font-size: clamp(1.15rem, 4vw, 2rem);
-    font-weight: 550;
-    opacity: 0;
-    animation: comingIn 1.8s cubic-bezier(.2,.8,.2,1) 6.7s both;
-  }
-  @keyframes comingIn {
-    from { opacity: 0; letter-spacing: .08em; text-indent: .08em; transform: translateY(18px); filter: blur(8px); }
-    to   { opacity: 1; letter-spacing: .48em; text-indent: .48em; transform: translateY(0); filter: blur(0); }
-  }
-  .coming .dot {
-    display: inline-block;
-    width: .4em; height: .4em;
-    margin-left: .12em;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 14px rgba(255,255,255,.95);
-    animation: blink 1.7s ease-in-out 8.6s infinite;
-  }
-  @keyframes blink {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%      { opacity: .2; transform: scale(.65); }
-  }
-
+  /* --- final scene: ONLY the counter --- */
   .countdown {
-    margin-top: 22px;
-    display: flex;
-    gap: clamp(14px, 4vw, 34px);
-    opacity: 0;
-    animation: rise 1.3s cubic-bezier(.2,.8,.2,1) 8.2s both;
-  }
-  .countdown .unit { min-width: 3.2em; }
-  .countdown b {
-    display: block;
-    font-size: clamp(1.7rem, 6vw, 3rem);
-    font-weight: 650;
+    position: absolute;
+    font-size: clamp(3.2rem, 14.5vw, 11rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
-    line-height: 1;
-    text-shadow: 0 0 26px rgba(255,255,255,.45);
-  }
-  .countdown small {
-    display: block;
-    margin-top: 9px;
-    font-size: .68rem;
-    letter-spacing: .34em;
-    text-indent: .34em;
-    color: rgba(255,255,255,.55);
-  }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(30px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .replay {
-    position: fixed;
-    right: 20px; bottom: 22px;
-    z-index: 7;
-    width: 46px; height: 46px;
-    border: 1px solid rgba(255,255,255,.45);
-    border-radius: 50%;
-    background: rgba(0,0,0,.35);
-    color: #fff;
-    font-size: 1.25rem;
-    cursor: pointer;
+    white-space: nowrap;
     opacity: 0;
-    pointer-events: none;
-    transition: background .25s ease, color .25s ease, transform .25s ease;
-    animation: replayIn .8s ease 10.6s both;
+    animation: counterIn 1.6s cubic-bezier(.2,.9,.25,1.15) 6.9s both;
   }
-  @keyframes replayIn { to { opacity: 1; pointer-events: auto; } }
-  .replay:hover { background: #fff; color: #000; transform: rotate(-40deg) scale(1.08); }
+  @keyframes counterIn {
+    0%   { opacity: 0; transform: scale(.72); filter: blur(16px); }
+    60%  { opacity: 1; transform: scale(1.04); filter: blur(0); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+  }
+  .countdown .colon { animation: colonBlink 1s steps(1) 8.6s infinite; }
+  @keyframes colonBlink {
+    0%, 55%  { opacity: 1; }
+    56%, 100% { opacity: .25; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: .01s !important;
       animation-delay: 0s !important;
     }
-    h1 span, .coming, .countdown, .replay { opacity: 1; }
-    .bar { display: none; }
+    .shapes, .title, .grid, .flash { display: none; }
+    .countdown { opacity: 1; }
   }
 </style>
 </head>
-<body>
-  <div class="glow"></div>
-  <canvas id="stars" aria-hidden="true"></canvas>
-  <div class="bar bar-top"></div>
-  <div class="bar bar-bottom"></div>
+<body title="Click to replay">
+  <div class="grid"></div>
+  <div class="flash"></div>
 
-  <main id="main">
-    <div class="orbit-wrap" id="orbit" title="Twine" role="button" aria-label="Twine star" tabindex="0">
-      <div class="rays"></div>
-      <div class="ring"></div>
-      <div class="ring-inner"></div>
-      <svg class="star" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="#fff" d="M12 0c.9 6.8 5.2 11.1 12 12-6.8.9-11.1 5.2-12 12-.9-6.8-5.2-11.1-12-12C6.8 11.1 11.1 6.8 12 0z"/>
-      </svg>
+  <main class="stage">
+    <div class="shapes" aria-hidden="true">
+      <div class="shape circle"></div>
+      <div class="shape square"></div>
+      <div class="shape bar-shape"></div>
+      <div class="shape dot-shape"></div>
     </div>
 
-    <h1 aria-label="Twine Inc."><span>T</span><span>w</span><span>i</span><span>n</span><span>e</span><span>&nbsp;</span><span>I</span><span>n</span><span>c</span><span>.</span></h1>
-
-    <div class="line"></div>
-    <p class="coming">COMING 2027<span class="dot"></span></p>
-
-    <div class="countdown" id="countdown" aria-label="Countdown to 2027">
-      <div class="unit"><b id="d">–</b><small>DAYS</small></div>
-      <div class="unit"><b id="h">–</b><small>HOURS</small></div>
-      <div class="unit"><b id="m">–</b><small>MIN</small></div>
-      <div class="unit"><b id="s">–</b><small>SEC</small></div>
+    <div class="title">
+      <h1 aria-label="Twine"><span>T</span><span>W</span><span>I</span><span>N</span><span>E</span></h1>
+      <p class="inc">INC.</p>
+      <div class="title-line"></div>
     </div>
+
+    <div class="countdown" id="countdown" aria-label="Countdown to 2027"></div>
   </main>
 
-  <button class="replay" id="replay" aria-label="Replay animation" title="Replay">↻</button>
-  <div class="progress"><i></i></div>
-
 <script>
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const started = performance.now();
+  /* click anywhere to watch it again */
+  document.body.addEventListener('click', () => location.reload());
 
-  /* particles: first converge into the star, then settle into a starfield */
-  const canvas = document.getElementById('stars');
-  const ctx = canvas.getContext('2d');
-  let W, H, stars = [], mx = 0, my = 0, tx = 0, ty = 0;
-
-  function resize() {
-    W = canvas.width = innerWidth * devicePixelRatio;
-    H = canvas.height = innerHeight * devicePixelRatio;
-    const count = Math.min(230, Math.floor(innerWidth * innerHeight / 7500));
-    stars = Array.from({ length: count }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      r: (Math.random() * 1.5 + .4) * devicePixelRatio,
-      depth: Math.random() * .8 + .2,
-      phase: Math.random() * Math.PI * 2,
-      speed: Math.random() * .02 + .006,
-      drift: (Math.random() - .5) * .08 * devicePixelRatio
-    }));
-  }
-  resize();
-  addEventListener('resize', resize);
-  addEventListener('pointermove', e => {
-    tx = (e.clientX / innerWidth - .5) * 2;
-    ty = (e.clientY / innerHeight - .5) * 2;
-  });
-
-  function frame() {
-    const t = (performance.now() - started) / 1000;
-    mx += (tx - mx) * .04;
-    my += (ty - my) * .04;
-    ctx.clearRect(0, 0, W, H);
-
-    /* 0–2.6s: everything rushes toward the centre, then eases back out */
-    const pull = reduced ? 0 :
-      t < 1.5 ? (t / 1.5) ** 2 * .92 :
-      t < 3.2 ? .92 * (1 - (t - 1.5) / 1.7) : 0;
-
-    for (const s of stars) {
-      s.phase += s.speed;
-      if (t > 3.2) {
-        s.x += s.drift;
-        if (s.x < -4) s.x = W + 4;
-        if (s.x > W + 4) s.x = -4;
-      }
-      const x = s.x + (W / 2 - s.x) * pull * s.depth
-              + mx * 20 * s.depth * devicePixelRatio;
-      const y = s.y + (H * .44 - s.y) * pull * s.depth
-              + my * 20 * s.depth * devicePixelRatio;
-      const tw = .35 + .65 * Math.abs(Math.sin(s.phase));
-      ctx.globalAlpha = tw * s.depth;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(x, y, s.r * (1 + pull * 1.6), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-
-  /* click / tap the star: spin burst + sparkles */
-  const orbit = document.getElementById('orbit');
-  function burst() {
-    orbit.classList.remove('burst');
-    void orbit.offsetWidth;
-    orbit.classList.add('burst');
-    const rect = orbit.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    for (let i = 0; i < 26; i++) {
-      const p = document.createElement('div');
-      const angle = Math.random() * Math.PI * 2;
-      const dist = 80 + Math.random() * 150;
-      const size = 3 + Math.random() * 5;
-      p.style.cssText =
-        `position:fixed;left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;` +
-        'border-radius:50%;background:#fff;pointer-events:none;z-index:8;' +
-        'box-shadow:0 0 10px rgba(255,255,255,.95)';
-      document.body.appendChild(p);
-      p.animate([
-        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
-        { transform: `translate(${Math.cos(angle) * dist - size / 2}px,` +
-                     `${Math.sin(angle) * dist - size / 2}px) scale(0)`,
-          opacity: 0 }
-      ], { duration: 780 + Math.random() * 460, easing: 'cubic-bezier(.2,.8,.2,1)' })
-       .onfinish = () => p.remove();
-    }
-  }
-  orbit.addEventListener('click', burst);
-  orbit.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); burst(); }
-  });
-
-  document.getElementById('replay').addEventListener('click', () => location.reload());
-
-  /* live countdown to 2027 */
+  /* live countdown to 2027 — the only thing left on screen */
+  const el = document.getElementById('countdown');
   const target = new Date('2027-01-01T00:00:00');
   const pad = n => String(n).padStart(2, '0');
   function tick() {
     const diff = Math.max(0, target - Date.now());
-    document.getElementById('d').textContent = Math.floor(diff / 864e5);
-    document.getElementById('h').textContent = pad(Math.floor(diff / 36e5) % 24);
-    document.getElementById('m').textContent = pad(Math.floor(diff / 6e4) % 60);
-    document.getElementById('s').textContent = pad(Math.floor(diff / 1e3) % 60);
+    const d = Math.floor(diff / 864e5);
+    const h = pad(Math.floor(diff / 36e5) % 24);
+    const m = pad(Math.floor(diff / 6e4) % 60);
+    const s = pad(Math.floor(diff / 1e3) % 60);
+    el.innerHTML =
+      `${d}<span class="colon">:</span>${h}<span class="colon">:</span>${m}<span class="colon">:</span>${s}`;
   }
   tick();
   setInterval(tick, 1000);
