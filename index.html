@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -144,6 +144,307 @@
     50%      { opacity: .16; }
   }
 
+  /* ---------- Supabase Auth ---------- */
+  .auth-trigger {
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    right: max(18px, env(safe-area-inset-right));
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    max-width: min(280px, calc(100vw - 36px));
+    padding: 10px 15px;
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 999px;
+    background: rgba(8,8,10,.58);
+    color: #fff;
+    font: inherit;
+    font-size: .92rem;
+    font-weight: 650;
+    letter-spacing: .01em;
+    cursor: pointer;
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 12px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.12);
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .auth-trigger:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255,255,255,.55);
+    background: rgba(24,24,28,.72);
+  }
+  .auth-trigger:active { transform: translateY(0) scale(.98); }
+  .auth-trigger:focus-visible,
+  .auth-dialog button:focus-visible,
+  .auth-dialog input:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  .auth-trigger svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 0 7px rgba(255,255,255,.65));
+  }
+  .auth-trigger-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .auth-status-dot {
+    display: none;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #57e389;
+    box-shadow: 0 0 10px rgba(87,227,137,.9);
+  }
+  .auth-trigger.is-signed-in .auth-status-dot { display: block; }
+
+  .auth-dialog {
+    width: min(430px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 50% -12%, rgba(255,255,255,.16), transparent 42%),
+      rgba(10,10,13,.94);
+    color: #fff;
+    box-shadow: 0 32px 100px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.1);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+  }
+  .auth-dialog::backdrop {
+    background: rgba(0,0,0,.68);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .auth-dialog[open] { animation: authIn .28s cubic-bezier(.2,.85,.25,1) both; }
+  @keyframes authIn {
+    from { opacity: 0; transform: translateY(14px) scale(.975); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .auth-card { padding: clamp(24px, 6vw, 36px); }
+  .auth-head {
+    position: relative;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .auth-logo {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 14px;
+    filter: drop-shadow(0 0 16px rgba(255,255,255,.55));
+  }
+  .auth-head h2 {
+    font-size: clamp(1.65rem, 7vw, 2.15rem);
+    line-height: 1.05;
+    letter-spacing: -.035em;
+  }
+  .auth-head p {
+    margin-top: 8px;
+    color: rgba(255,255,255,.62);
+    font-size: .95rem;
+    line-height: 1.45;
+  }
+  .auth-close {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+    color: rgba(255,255,255,.82);
+    font: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .auth-close:hover { background: rgba(255,255,255,.12); color: #fff; }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 22px;
+    padding: 4px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 999px;
+    background: rgba(255,255,255,.055);
+  }
+  .auth-tab {
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255,255,255,.62);
+    font: inherit;
+    font-size: .93rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+  }
+  .auth-tab[aria-selected="true"] {
+    background: #fff;
+    color: #050506;
+    box-shadow: 0 6px 22px rgba(255,255,255,.16);
+  }
+
+  .auth-form { display: grid; gap: 16px; }
+  .auth-field { display: grid; gap: 8px; }
+  .auth-field label {
+    color: rgba(255,255,255,.78);
+    font-size: .86rem;
+    font-weight: 650;
+  }
+  .auth-input-wrap { position: relative; }
+  .auth-field input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 16px;
+    background: rgba(255,255,255,.065);
+    color: #fff;
+    font: inherit;
+    font-size: 1rem;
+    caret-color: #fff;
+    transition: border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .auth-field input::placeholder { color: rgba(255,255,255,.34); }
+  .auth-field input:focus {
+    border-color: rgba(255,255,255,.58);
+    background: rgba(255,255,255,.09);
+    box-shadow: 0 0 0 4px rgba(255,255,255,.07);
+    outline: none;
+  }
+  .auth-field input[type="password"],
+  .auth-field input[data-password-input] { padding-right: 76px; }
+  .auth-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255,255,255,.66);
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .auth-password-toggle:hover { color: #fff; background: rgba(255,255,255,.08); }
+
+  .auth-submit,
+  .auth-sign-out {
+    width: 100%;
+    min-height: 54px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: #050506;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease;
+    box-shadow: 0 12px 34px rgba(255,255,255,.14);
+  }
+  .auth-submit:hover:not(:disabled),
+  .auth-sign-out:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 40px rgba(255,255,255,.2);
+  }
+  .auth-submit:active:not(:disabled),
+  .auth-sign-out:active:not(:disabled) { transform: scale(.985); }
+  .auth-submit:disabled,
+  .auth-sign-out:disabled { cursor: wait; opacity: .58; }
+
+  .auth-forgot {
+    justify-self: center;
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    color: rgba(255,255,255,.66);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .auth-forgot:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .auth-forgot:disabled { cursor: wait; opacity: .55; }
+
+  .auth-message {
+    display: none;
+    padding: 13px 15px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px;
+    background: rgba(255,255,255,.07);
+    color: rgba(255,255,255,.88);
+    font-size: .92rem;
+    line-height: 1.45;
+  }
+  .auth-message.is-visible { display: block; }
+  .auth-message.is-error {
+    border-color: rgba(255,105,105,.38);
+    background: rgba(255,70,70,.1);
+    color: #ffd7d7;
+  }
+  .auth-message.is-success {
+    border-color: rgba(87,227,137,.34);
+    background: rgba(87,227,137,.1);
+    color: #d9ffe5;
+  }
+
+  .auth-account {
+    display: grid;
+    gap: 18px;
+    text-align: center;
+  }
+  .auth-account-email {
+    overflow-wrap: anywhere;
+    padding: 16px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 18px;
+    background: rgba(255,255,255,.06);
+    color: rgba(255,255,255,.9);
+    font-weight: 700;
+  }
+  .auth-account p {
+    color: rgba(255,255,255,.62);
+    font-size: .94rem;
+    line-height: 1.5;
+  }
+  .auth-sign-out {
+    border: 1px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.07);
+    color: #fff;
+    box-shadow: none;
+  }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 520px) {
+    .auth-trigger {
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      padding: 9px 13px;
+      font-size: .88rem;
+    }
+    .auth-card { padding: 26px 22px 24px; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: .01s !important;
@@ -169,12 +470,82 @@
     <div class="countdown" id="countdown"></div>
   </section>
 
+  <button class="auth-trigger" id="authTrigger" type="button" data-auth-ui aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#fff" d="M12 0c.9 6.8 5.2 11.1 12 12-6.8.9-11.1 5.2-12 12-.9-6.8-5.2-11.1-12-12C6.8 11.1 11.1 6.8 12 0z"/>
+    </svg>
+    <span class="auth-trigger-label" id="authTriggerLabel">Zaloguj</span>
+    <span class="auth-status-dot" aria-hidden="true"></span>
+  </button>
+
+  <dialog class="auth-dialog" id="authDialog" data-auth-ui aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-head">
+        <svg class="auth-logo" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#fff" d="M12 0c.9 6.8 5.2 11.1 12 12-6.8.9-11.1 5.2-12 12-.9-6.8-5.2-11.1-12-12C6.8 11.1 11.1 6.8 12 0z"/>
+        </svg>
+        <h2 id="authTitle">Konto Twine</h2>
+        <p id="authSubtitle">Zaloguj się, żeby wejść do Twine.</p>
+        <button class="auth-close" id="authClose" type="button" aria-label="Zamknij">×</button>
+      </div>
+
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Logowanie i rejestracja">
+        <button class="auth-tab" id="authLoginTab" type="button" role="tab" aria-selected="true">Logowanie</button>
+        <button class="auth-tab" id="authRegisterTab" type="button" role="tab" aria-selected="false">Rejestracja</button>
+      </div>
+
+      <form class="auth-form" id="authForm" novalidate>
+        <div class="auth-field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="ty@example.com" required>
+        </div>
+        <div class="auth-field">
+          <label for="authPassword">Hasło</label>
+          <div class="auth-input-wrap">
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="Twoje hasło" minlength="6" required data-password-input>
+            <button class="auth-password-toggle" type="button" data-password-toggle="authPassword" aria-label="Pokaż hasło">Pokaż</button>
+          </div>
+        </div>
+        <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+        <button class="auth-submit" id="authSubmit" type="submit">Zaloguj się</button>
+        <button class="auth-forgot" id="authForgot" type="button">Nie pamiętasz hasła?</button>
+      </form>
+
+      <form class="auth-form" id="authRecoveryForm" hidden novalidate>
+        <div class="auth-field">
+          <label for="authNewPassword">Nowe hasło</label>
+          <div class="auth-input-wrap">
+            <input id="authNewPassword" type="password" autocomplete="new-password" placeholder="Minimum 6 znaków" minlength="6" required data-password-input>
+            <button class="auth-password-toggle" type="button" data-password-toggle="authNewPassword" aria-label="Pokaż nowe hasło">Pokaż</button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="authNewPasswordRepeat">Powtórz hasło</label>
+          <div class="auth-input-wrap">
+            <input id="authNewPasswordRepeat" type="password" autocomplete="new-password" placeholder="Jeszcze raz" minlength="6" required data-password-input>
+            <button class="auth-password-toggle" type="button" data-password-toggle="authNewPasswordRepeat" aria-label="Pokaż powtórzone hasło">Pokaż</button>
+          </div>
+        </div>
+        <div class="auth-message" id="authRecoveryMessage" role="status" aria-live="polite"></div>
+        <button class="auth-submit" id="authRecoverySubmit" type="submit">Ustaw nowe hasło</button>
+      </form>
+
+      <section class="auth-account" id="authAccount" hidden>
+        <p>Jesteś zalogowany jako</p>
+        <div class="auth-account-email" id="authAccountEmail"></div>
+        <div class="auth-message" id="authAccountMessage" role="status" aria-live="polite"></div>
+        <button class="auth-sign-out" id="authSignOut" type="button">Wyloguj się</button>
+      </section>
+    </div>
+  </dialog>
+
   <div class="vignette" aria-hidden="true"></div>
 
 <script>
   /* double-click / double-tap to watch it again */
   let lastTap = 0;
-  document.body.addEventListener('click', () => {
+  document.body.addEventListener('click', event => {
+    if (event.target.closest('[data-auth-ui]')) return;
     const now = Date.now();
     if (now - lastTap < 380) location.reload();
     lastTap = now;
@@ -195,6 +566,355 @@
   }
   tick();
   setInterval(tick, 1000);
+</script>
+
+<script type="module">
+  const SUPABASE_URL = 'https://cnilohatpvrlbadrozoy.supabase.co';
+  // Publishable key jest przeznaczony do kodu w przeglądarce.
+  // Secret key nigdy nie trafia do frontendu ani publicznego repozytorium.
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_p1DO8NKBnRE--G4F0hsrAQ_vUwWwS_F';
+  const AUTH_REDIRECT_URL = window.location.protocol.startsWith('http')
+    ? `${window.location.origin}${window.location.pathname}`
+    : 'https://twinelabs.me/';
+
+  const authTrigger = document.getElementById('authTrigger');
+  const authTriggerLabel = document.getElementById('authTriggerLabel');
+  const authDialog = document.getElementById('authDialog');
+  const authClose = document.getElementById('authClose');
+  const authTitle = document.getElementById('authTitle');
+  const authSubtitle = document.getElementById('authSubtitle');
+  const authTabs = document.getElementById('authTabs');
+  const authLoginTab = document.getElementById('authLoginTab');
+  const authRegisterTab = document.getElementById('authRegisterTab');
+  const authForm = document.getElementById('authForm');
+  const authEmail = document.getElementById('authEmail');
+  const authPassword = document.getElementById('authPassword');
+  const authSubmit = document.getElementById('authSubmit');
+  const authForgot = document.getElementById('authForgot');
+  const authMessage = document.getElementById('authMessage');
+  const authRecoveryForm = document.getElementById('authRecoveryForm');
+  const authNewPassword = document.getElementById('authNewPassword');
+  const authNewPasswordRepeat = document.getElementById('authNewPasswordRepeat');
+  const authRecoverySubmit = document.getElementById('authRecoverySubmit');
+  const authRecoveryMessage = document.getElementById('authRecoveryMessage');
+  const authAccount = document.getElementById('authAccount');
+  const authAccountEmail = document.getElementById('authAccountEmail');
+  const authAccountMessage = document.getElementById('authAccountMessage');
+  const authSignOut = document.getElementById('authSignOut');
+
+  let supabase = null;
+  let currentUser = null;
+  let authMode = 'login';
+  let recoveryMode = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
+
+  function setMessage(element, text = '', type = '') {
+    element.textContent = text;
+    element.className = `auth-message${text ? ' is-visible' : ''}${type ? ` is-${type}` : ''}`;
+  }
+
+  function clearMessages() {
+    setMessage(authMessage);
+    setMessage(authRecoveryMessage);
+    setMessage(authAccountMessage);
+  }
+
+  function friendlyAuthError(error) {
+    const message = error?.message || '';
+    const normalized = message.toLowerCase();
+
+    if (normalized.includes('invalid login credentials')) {
+      return 'Nieprawidłowy email albo hasło.';
+    }
+    if (normalized.includes('email not confirmed')) {
+      return 'Najpierw potwierdź email linkiem z wiadomości od Supabase.';
+    }
+    if (normalized.includes('user already registered') || normalized.includes('already registered')) {
+      return 'Konto z tym emailem już istnieje. Spróbuj się zalogować.';
+    }
+    if (normalized.includes('password should be at least')) {
+      return 'Hasło jest za krótkie. Użyj co najmniej 6 znaków.';
+    }
+    if (normalized.includes('rate limit') || normalized.includes('too many requests')) {
+      return 'Za dużo prób. Odczekaj chwilę i spróbuj ponownie.';
+    }
+    if (normalized.includes('failed to fetch') || normalized.includes('network')) {
+      return 'Brak połączenia z Supabase. Sprawdź internet i spróbuj ponownie.';
+    }
+    if (normalized.includes('signup is disabled') || normalized.includes('signups not allowed')) {
+      return 'Rejestracja jest wyłączona w ustawieniach Supabase Auth.';
+    }
+    return message || 'Coś poszło nie tak. Spróbuj ponownie.';
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const isLogin = mode === 'login';
+    authLoginTab.setAttribute('aria-selected', String(isLogin));
+    authRegisterTab.setAttribute('aria-selected', String(!isLogin));
+    authSubtitle.textContent = isLogin
+      ? 'Zaloguj się, żeby wejść do Twine.'
+      : 'Załóż konto i dołącz do Twine.';
+    authPassword.autocomplete = isLogin ? 'current-password' : 'new-password';
+    authPassword.placeholder = isLogin ? 'Twoje hasło' : 'Minimum 6 znaków';
+    authSubmit.textContent = isLogin ? 'Zaloguj się' : 'Załóż konto';
+    authForgot.hidden = !isLogin;
+    setMessage(authMessage);
+  }
+
+  function renderAuth() {
+    const signedIn = Boolean(currentUser);
+    authTrigger.classList.toggle('is-signed-in', signedIn);
+    authTriggerLabel.textContent = signedIn
+      ? (currentUser.email?.split('@')[0] || 'Konto')
+      : 'Zaloguj';
+    authTrigger.title = signedIn ? currentUser.email || 'Konto Twine' : 'Zaloguj się do Twine';
+
+    if (recoveryMode) {
+      authTitle.textContent = 'Nowe hasło';
+      authSubtitle.textContent = 'Ustaw nowe hasło do konta Twine.';
+      authTabs.hidden = true;
+      authForm.hidden = true;
+      authAccount.hidden = true;
+      authRecoveryForm.hidden = false;
+      return;
+    }
+
+    authTitle.textContent = 'Konto Twine';
+    authRecoveryForm.hidden = true;
+    authTabs.hidden = signedIn;
+    authForm.hidden = signedIn;
+    authAccount.hidden = !signedIn;
+
+    if (signedIn) {
+      authSubtitle.textContent = 'Sesja jest aktywna na tym urządzeniu.';
+      authAccountEmail.textContent = currentUser.email || 'Konto Twine';
+    } else {
+      setAuthMode(authMode);
+    }
+  }
+
+  function openAuth() {
+    clearMessages();
+    renderAuth();
+    if (!authDialog.open) authDialog.showModal();
+    window.setTimeout(() => {
+      if (recoveryMode) authNewPassword.focus();
+      else if (!currentUser) authEmail.focus();
+      else authSignOut.focus();
+    }, 60);
+  }
+
+  function closeAuth() {
+    if (authDialog.open) authDialog.close();
+  }
+
+  function requireSupabase(messageElement = authMessage) {
+    if (supabase) return true;
+    setMessage(messageElement, 'Moduł logowania jeszcze się ładuje. Spróbuj za chwilę.', 'error');
+    return false;
+  }
+
+  function setBusy(isBusy) {
+    authSubmit.disabled = isBusy;
+    authForgot.disabled = isBusy;
+    authRecoverySubmit.disabled = isBusy;
+    authSignOut.disabled = isBusy;
+    authSubmit.textContent = isBusy
+      ? (authMode === 'login' ? 'Logowanie…' : 'Tworzenie konta…')
+      : (authMode === 'login' ? 'Zaloguj się' : 'Załóż konto');
+    authRecoverySubmit.textContent = isBusy ? 'Zapisywanie…' : 'Ustaw nowe hasło';
+    authSignOut.textContent = isBusy ? 'Wylogowywanie…' : 'Wyloguj się';
+  }
+
+  authTrigger.addEventListener('click', openAuth);
+  authClose.addEventListener('click', closeAuth);
+  authDialog.addEventListener('click', event => {
+    if (event.target === authDialog) closeAuth();
+  });
+  authLoginTab.addEventListener('click', () => setAuthMode('login'));
+  authRegisterTab.addEventListener('click', () => setAuthMode('register'));
+
+  document.querySelectorAll('[data-password-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.textContent = show ? 'Ukryj' : 'Pokaż';
+      button.setAttribute('aria-label', show ? 'Ukryj hasło' : 'Pokaż hasło');
+      input.focus();
+    });
+  });
+
+  authForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!requireSupabase()) return;
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    if (!email || !password) {
+      setMessage(authMessage, 'Wpisz email i hasło.', 'error');
+      return;
+    }
+    if (password.length < 6) {
+      setMessage(authMessage, 'Hasło musi mieć co najmniej 6 znaków.', 'error');
+      return;
+    }
+
+    setBusy(true);
+    setMessage(authMessage);
+    try {
+      if (authMode === 'login') {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        currentUser = data.user;
+        authPassword.value = '';
+        renderAuth();
+        setMessage(authAccountMessage, 'Zalogowano. Witaj w Twine.', 'success');
+      } else {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: AUTH_REDIRECT_URL }
+        });
+        if (error) throw error;
+        authPassword.value = '';
+
+        if (data.session?.user) {
+          currentUser = data.session.user;
+          renderAuth();
+          setMessage(authAccountMessage, 'Konto utworzone i jesteś już zalogowany.', 'success');
+        } else {
+          setAuthMode('login');
+          setMessage(
+            authMessage,
+            'Konto utworzone. Sprawdź skrzynkę i potwierdź email, a potem się zaloguj.',
+            'success'
+          );
+        }
+      }
+    } catch (error) {
+      setMessage(authMessage, friendlyAuthError(error), 'error');
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  authForgot.addEventListener('click', async () => {
+    if (!requireSupabase()) return;
+    const email = authEmail.value.trim();
+    if (!email) {
+      setMessage(authMessage, 'Najpierw wpisz email, na który wyślemy link do resetu hasła.', 'error');
+      authEmail.focus();
+      return;
+    }
+
+    setBusy(true);
+    setMessage(authMessage);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: AUTH_REDIRECT_URL
+      });
+      if (error) throw error;
+      setMessage(
+        authMessage,
+        'Jeśli konto z tym emailem istnieje, wysłaliśmy link do ustawienia nowego hasła.',
+        'success'
+      );
+    } catch (error) {
+      setMessage(authMessage, friendlyAuthError(error), 'error');
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  authRecoveryForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!requireSupabase(authRecoveryMessage)) return;
+
+    const password = authNewPassword.value;
+    const repeatedPassword = authNewPasswordRepeat.value;
+    if (password.length < 6) {
+      setMessage(authRecoveryMessage, 'Hasło musi mieć co najmniej 6 znaków.', 'error');
+      return;
+    }
+    if (password !== repeatedPassword) {
+      setMessage(authRecoveryMessage, 'Hasła nie są takie same.', 'error');
+      return;
+    }
+
+    setBusy(true);
+    setMessage(authRecoveryMessage);
+    try {
+      const { data, error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      currentUser = data.user;
+      recoveryMode = false;
+      authNewPassword.value = '';
+      authNewPasswordRepeat.value = '';
+      window.history.replaceState({}, document.title, window.location.pathname);
+      renderAuth();
+      setMessage(authAccountMessage, 'Hasło zmienione. Jesteś zalogowany.', 'success');
+    } catch (error) {
+      setMessage(authRecoveryMessage, friendlyAuthError(error), 'error');
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  authSignOut.addEventListener('click', async () => {
+    if (!requireSupabase(authAccountMessage)) return;
+    setBusy(true);
+    setMessage(authAccountMessage);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      currentUser = null;
+      recoveryMode = false;
+      renderAuth();
+      setMessage(authMessage, 'Wylogowano.', 'success');
+    } catch (error) {
+      setMessage(authAccountMessage, friendlyAuthError(error), 'error');
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  async function initAuth() {
+    try {
+      const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+      supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      currentUser = data.session?.user || null;
+      renderAuth();
+
+      supabase.auth.onAuthStateChange((event, session) => {
+        currentUser = session?.user || null;
+        if (event === 'PASSWORD_RECOVERY') {
+          recoveryMode = true;
+          openAuth();
+          return;
+        }
+        if (event === 'SIGNED_OUT') recoveryMode = false;
+        renderAuth();
+      });
+
+      if (recoveryMode) openAuth();
+    } catch (error) {
+      console.error('Nie udało się uruchomić Supabase Auth:', error);
+      setMessage(authMessage, 'Nie udało się uruchomić logowania. Odśwież stronę i spróbuj ponownie.', 'error');
+    }
+  }
+
+  renderAuth();
+  initAuth();
 </script>
 </body>
 </html>
