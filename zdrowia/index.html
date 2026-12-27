@@ -163,6 +163,160 @@
     font-size: 1rem;
   }
   body.odebrany .status { display: block; }
+
+  /* ---------- film po odebraniu ---------- */
+  .film {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    background: #171208;
+    color: #f7f0dc;
+    overflow: hidden;
+    text-align: center;
+  }
+  .film.gra { display: block; animation: filmIn .7s ease both; }
+  @keyframes filmIn { from { opacity: 0; } to { opacity: 1; } }
+  .film::before {
+    content: "";
+    position: absolute;
+    inset: -60px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: .07;
+    pointer-events: none;
+    animation: ziarno .45s steps(4) infinite;
+  }
+  @keyframes ziarno {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(-18px,12px); }
+    50% { transform: translate(14px,-16px); }
+    75% { transform: translate(-10px,-8px); }
+    100% { transform: translate(0,0); }
+  }
+  .pasy::before, .pasy::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 9vh;
+    background: #000;
+    z-index: 3;
+    transition: transform 1s cubic-bezier(.7,0,.25,1);
+  }
+  .pasy::before { top: 0; transform: translateY(-100%); }
+  .pasy::after { bottom: 0; transform: translateY(100%); }
+  .film.gra .pasy::before, .film.gra .pasy::after { transform: translateY(0); }
+  .promienie {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150vmax;
+    height: 150vmax;
+    transform: translate(-50%,-50%);
+    background: repeating-conic-gradient(from 0deg, rgba(214,178,94,.13) 0deg 6deg, transparent 6deg 14deg);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .film.scena2 .promienie { opacity: 1; animation: obracaj 46s linear infinite; transition: opacity 1.4s ease; }
+  @keyframes obracaj { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+  .plansza {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    padding: 12vh 22px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .plansza .male {
+    font-size: clamp(.8rem, 3vw, 1rem);
+    letter-spacing: .45em;
+    text-indent: .45em;
+    text-transform: uppercase;
+    color: #d6b25e;
+  }
+  .plansza .duze {
+    margin-top: 18px;
+    font-size: clamp(2.6rem, 11vw, 6.4rem);
+    line-height: 1.04;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+  }
+  .plansza .podpis {
+    margin-top: 20px;
+    font-size: clamp(1rem, 4vw, 1.3rem);
+    font-style: italic;
+    color: rgba(247,240,220,.78);
+  }
+  .film.scena1 .p1 { animation: plansza 2.1s ease both; }
+  .film.scena2 .p2 { animation: plansza 2.6s ease both; }
+  .film.scena3 .p3 { animation: plansza 2.6s ease both; }
+  .film.scena4 .p4 { animation: finalIn 1.2s cubic-bezier(.2,.85,.25,1) both; pointer-events: auto; }
+  @keyframes plansza {
+    0% { opacity: 0; transform: scale(.965); filter: blur(6px); }
+    18%, 82% { opacity: 1; transform: scale(1); filter: blur(0); }
+    100% { opacity: 0; transform: scale(1.025); filter: blur(5px); }
+  }
+  @keyframes finalIn {
+    from { opacity: 0; transform: translateY(26px) scale(.97); filter: blur(6px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  .film-krzyz {
+    width: clamp(74px, 18vw, 108px);
+    height: clamp(74px, 18vw, 108px);
+    margin: 0 auto 8px;
+    border: 1px solid #d6b25e;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #e8c97a;
+    font-size: clamp(2.6rem, 9vw, 4rem);
+    line-height: 1;
+  }
+  .film.scena2 .film-krzyz { animation: krzyzIn 1.5s cubic-bezier(.2,1.35,.3,1) both; }
+  @keyframes krzyzIn {
+    from { transform: scale(.3) rotate(-24deg); opacity: 0; }
+    to { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .plus100 {
+    font-size: clamp(4rem, 17vw, 9rem);
+    line-height: 1;
+    color: #e8c97a;
+  }
+  .pylek { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .pylek span {
+    position: absolute;
+    bottom: -12px;
+    border-radius: 50%;
+    background: #e8c97a;
+    opacity: 0;
+    animation: unoszenie linear forwards;
+  }
+  @keyframes unoszenie {
+    0% { transform: translate3d(0,0,0); opacity: 0; }
+    14% { opacity: .75; }
+    100% { transform: translate3d(var(--dryf), -108vh, 0); opacity: 0; }
+  }
+  .zamknij {
+    margin-top: 36px;
+    background: transparent;
+    color: #f7f0dc;
+    border: 1px solid rgba(214,178,94,.75);
+  }
+  .zamknij:hover { background: rgba(214,178,94,.14); }
+  .kod {
+    margin-top: 22px;
+    font-size: .85rem;
+    letter-spacing: .3em;
+    text-indent: .3em;
+    color: rgba(247,240,220,.62);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .film::before, .promienie, .pylek { display: none; }
+  }
   @media (max-width: 460px) {
     .stopka { flex-direction: column; gap: 6px; }
     .pieczec { bottom: 132px; }
@@ -199,14 +353,84 @@
   </section>
 </main>
 
+<div class="film" id="film" role="dialog" aria-label="Animacja odebrania bonu">
+  <div class="pasy" aria-hidden="true"></div>
+  <div class="promienie" aria-hidden="true"></div>
+  <div class="pylek" id="pylek" aria-hidden="true"></div>
+
+  <div class="plansza p1">
+    <p class="male">Twine Inc. przedstawia</p>
+    <p class="duze">Bon na<br>wyzdrowienie</p>
+  </div>
+
+  <div class="plansza p2">
+    <div class="film-krzyz" aria-hidden="true">+</div>
+    <p class="duze">Bon<br>odebrany</p>
+    <p class="podpis">pieczęć postawiona, sprawa załatwiona</p>
+  </div>
+
+  <div class="plansza p3">
+    <p class="male">Zdrowie</p>
+    <p class="plus100">+100</p>
+    <p class="podpis">regeneracja rozpoczęta</p>
+  </div>
+
+  <div class="plansza p4">
+    <p class="male">Finał</p>
+    <p class="duze">Wyzdrowiej<br>szybko</p>
+    <p class="podpis">herbata, koc i święty spokój</p>
+    <p class="kod">TWINE-ZDROWIE-2026</p>
+    <div><button class="zamknij" id="zamknij" type="button">Wróć do bonu</button></div>
+  </div>
+</div>
+
 <script>
   const przycisk = document.getElementById('odbierz');
+  const film = document.getElementById('film');
+  const pylek = document.getElementById('pylek');
+  const zamknij = document.getElementById('zamknij');
+  const spokojnie = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function zrobPylek() {
+    pylek.innerHTML = '';
+    for (let i = 0; i < 70; i++) {
+      const ziarno = document.createElement('span');
+      const rozmiar = 2 + Math.random() * 4;
+      ziarno.style.left = Math.random() * 100 + 'vw';
+      ziarno.style.width = rozmiar + 'px';
+      ziarno.style.height = rozmiar + 'px';
+      ziarno.style.setProperty('--dryf', (Math.random() * 160 - 80) + 'px');
+      ziarno.style.animationDuration = (4.5 + Math.random() * 4) + 's';
+      ziarno.style.animationDelay = (Math.random() * 2.4) + 's';
+      pylek.appendChild(ziarno);
+    }
+  }
+
+  function zagrajFilm() {
+    film.className = 'film gra';
+    zrobPylek();
+    if (spokojnie) {
+      film.classList.add('scena4');
+      return;
+    }
+    film.classList.add('scena1');
+    setTimeout(() => film.classList.add('scena2'), 2050);
+    setTimeout(() => film.classList.add('scena3'), 4550);
+    setTimeout(() => film.classList.add('scena4'), 7050);
+  }
+
   przycisk.addEventListener('click', () => {
     if (document.body.classList.contains('odebrany')) return;
     document.body.classList.add('odebrany');
     przycisk.disabled = true;
     przycisk.textContent = 'Bon odebrany';
-    if (navigator.vibrate) navigator.vibrate(40);
+    if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
+    setTimeout(zagrajFilm, spokojnie ? 150 : 650);
+  });
+
+  zamknij.addEventListener('click', () => {
+    film.className = 'film';
+    pylek.innerHTML = '';
   });
 </script>
 </body>
