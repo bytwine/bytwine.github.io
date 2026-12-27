@@ -376,7 +376,7 @@
     height: clamp(128px, 30vw, 168px);
     z-index: 3;
   }
-  .film.scena6 .koperta { animation: kopertaLeci 1.7s cubic-bezier(.45,.05,.3,1) 3.7s both; }
+  .film.podpisano .koperta { animation: kopertaLeci 1.7s cubic-bezier(.45,.05,.3,1) .15s both; }
   @keyframes kopertaLeci {
     0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
     55% { transform: translate(calc(var(--lot) * .62), -74px) rotate(7deg) scale(.72); opacity: 1; }
@@ -488,7 +488,7 @@
     z-index: 2;
     filter: drop-shadow(0 22px 30px rgba(0,0,0,.45));
   }
-  .film.scena6 .skrzynka { animation: skrzynkaReaguje .8s cubic-bezier(.2,1.4,.3,1) 5.2s both; }
+  .film.podpisano .skrzynka { animation: skrzynkaReaguje .8s cubic-bezier(.2,1.4,.3,1) 1.65s both; }
   @keyframes skrzynkaReaguje {
     0% { transform: translateY(0) rotate(0deg); }
     35% { transform: translateY(-9px) rotate(-2deg); }
@@ -502,7 +502,7 @@
     letter-spacing: -.02em;
     opacity: 0;
   }
-  .film.scena6 .wyslano { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 5.5s both; }
+  .film.podpisano .wyslano { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 1.95s both; }
   .zamknij {
     margin-top: 26px;
     background: rgba(247,238,218,.1);
@@ -511,7 +511,7 @@
     box-shadow: none;
     opacity: 0;
   }
-  .film.scena6 .zamknij { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 6s both; }
+  .film.podpisano .zamknij { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 2.45s both; }
   .zamknij:hover:not([disabled]) { background: rgba(240,196,140,.18); box-shadow: none; }
   @media (max-width: 460px) {
     .stopka { flex-direction: column; gap: 6px; }
@@ -522,7 +522,7 @@
     .promienie, .pylek, .snieg, .swiatelka { display: none; }
     .bon, .elf, .elf .czapka { animation: none; }
     .film.scena6 .koperta, .film.scena6 .list, .film.scena6 .klapka,
-    .film.scena6 .pieczec-woskowa, .film.scena6 .podpis-koperty, .film.scena6 .wyslano, .film.scena6 .zamknij { animation-duration: .01ms; animation-delay: 0s; }
+    .film.scena6 .pieczec-woskowa, .film.scena6 .strefa-podpisu, .film.scena6 .kontrolki-podpisu { animation-duration: .01ms; animation-delay: 0s; }
   }
 </style>
 </head>
@@ -599,7 +599,7 @@
         <div class="koperta-przod"></div>
         <div class="klapka"></div>
         <div class="pieczec-woskowa">❦</div>
-        <div class="podpis-koperty">trzeba naskrobać ✎</div>
+        <div class="strefa-podpisu" id="strefaPodpisu"><canvas id="podpisCanvas"></canvas><span class="podpowiedz-podpisu">podpisz tutaj ✎</span></div>
       </div>
       <svg class="skrzynka" viewBox="0 0 180 220" aria-hidden="true">
         <rect x="82" y="118" width="16" height="96" rx="7" fill="#5a4632"/>
@@ -611,6 +611,10 @@
         <rect x="140" y="34" width="9" height="48" rx="4.5" fill="#d9a05f"/>
         <path d="M149 36 L176 45 L149 56 Z" fill="#e8a35c"/>
       </svg>
+    </div>
+    <div class="kontrolki-podpisu">
+      <button class="wyczysc" id="wyczyscPodpis" type="button">Wyczyść</button>
+      <button class="wyslij" id="wyslijKoperte" type="button" disabled>Podpisane, wyślij</button>
     </div>
     <p class="wyslano">Wysłane do Anny</p>
     <div><button class="zamknij" id="zamknij" type="button">Wróć do bonu</button></div>
@@ -676,11 +680,82 @@
     }
   }
 
+
+  /* podpis na kopercie: rysuje go sam uzytkownik */
+  const strefaPodpisu = document.getElementById('strefaPodpisu');
+  const podpisCanvas = document.getElementById('podpisCanvas');
+  const wyczyscPodpis = document.getElementById('wyczyscPodpis');
+  const wyslijKoperte = document.getElementById('wyslijKoperte');
+  const ctxPodpisu = podpisCanvas.getContext('2d');
+  let rysuje = false;
+  let ostatniPunkt = null;
+  let dlugoscPodpisu = 0;
+
+  function dopasujCanvas() {
+    const rect = strefaPodpisu.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const zapis = dlugoscPodpisu > 0 ? podpisCanvas.toDataURL() : null;
+    podpisCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+    podpisCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+    ctxPodpisu.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctxPodpisu.lineWidth = 3;
+    ctxPodpisu.lineCap = 'round';
+    ctxPodpisu.lineJoin = 'round';
+    ctxPodpisu.strokeStyle = '#5d3a1e';
+    if (zapis) {
+      const obraz = new Image();
+      obraz.onload = () => ctxPodpisu.drawImage(obraz, 0, 0, rect.width, rect.height);
+      obraz.src = zapis;
+    }
+  }
+  function punktPodpisu(e) {
+    const rect = strefaPodpisu.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+  strefaPodpisu.addEventListener('pointerdown', (e) => {
+    if (film.classList.contains('podpisano')) return;
+    rysuje = true;
+    ostatniPunkt = punktPodpisu(e);
+    strefaPodpisu.setPointerCapture(e.pointerId);
+    strefaPodpisu.classList.add('pisze');
+    ctxPodpisu.beginPath();
+    ctxPodpisu.moveTo(ostatniPunkt.x, ostatniPunkt.y);
+    ctxPodpisu.lineTo(ostatniPunkt.x + .1, ostatniPunkt.y + .1);
+    ctxPodpisu.stroke();
+  });
+  strefaPodpisu.addEventListener('pointermove', (e) => {
+    if (!rysuje || !ostatniPunkt) return;
+    const punkt = punktPodpisu(e);
+    dlugoscPodpisu += Math.hypot(punkt.x - ostatniPunkt.x, punkt.y - ostatniPunkt.y);
+    ctxPodpisu.beginPath();
+    ctxPodpisu.moveTo(ostatniPunkt.x, ostatniPunkt.y);
+    ctxPodpisu.lineTo(punkt.x, punkt.y);
+    ctxPodpisu.stroke();
+    ostatniPunkt = punkt;
+    if (dlugoscPodpisu > 24) wyslijKoperte.disabled = false;
+  });
+  ['pointerup', 'pointercancel'].forEach((nazwa) => {
+    strefaPodpisu.addEventListener(nazwa, () => { rysuje = false; ostatniPunkt = null; });
+  });
+  wyczyscPodpis.addEventListener('click', () => {
+    const rect = strefaPodpisu.getBoundingClientRect();
+    ctxPodpisu.clearRect(0, 0, rect.width, rect.height);
+    dlugoscPodpisu = 0;
+    wyslijKoperte.disabled = true;
+    strefaPodpisu.classList.remove('pisze');
+  });
+  wyslijKoperte.addEventListener('click', () => {
+    if (dlugoscPodpisu <= 24 || film.classList.contains('podpisano')) return;
+    film.classList.add('podpisano');
+    if (navigator.vibrate) navigator.vibrate([40, 30, 70]);
+  });
+
   function zagrajFilm() {
     film.className = 'film gra';
     zrobPylek();
     if (spokojnie) {
       film.classList.add('scena6');
+      requestAnimationFrame(dopasujCanvas);
       return;
     }
     film.classList.add('scena1');
@@ -688,7 +763,7 @@
     setTimeout(() => film.classList.add('scena3'), 4650);
     setTimeout(() => film.classList.add('scena4'), 7200);
     setTimeout(() => film.classList.add('scena5'), 10100);
-    setTimeout(() => film.classList.add('scena6'), 12900);
+    setTimeout(() => { film.classList.add('scena6'); requestAnimationFrame(dopasujCanvas); }, 12900);
   }
 
   przycisk.addEventListener('click', () => {
