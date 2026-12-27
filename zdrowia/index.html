@@ -51,9 +51,7 @@
     padding: clamp(36px, 8vw, 58px) clamp(24px, 7vw, 56px) clamp(32px, 7vw, 46px);
     text-align: center;
     box-shadow: 0 34px 80px rgba(0,0,0,.5), 0 0 70px rgba(255,166,88,.10), inset 0 1px 0 rgba(255,235,205,.10);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    animation: bonWejscie 1.15s cubic-bezier(.16,.84,.3,1) both, bonKolysanie 8s ease-in-out 1.2s infinite;
+    animation: bonWejscie 1.15s cubic-bezier(.16,.84,.3,1) both;
     will-change: transform;
   }
   @keyframes bonWejscie {
@@ -257,7 +255,6 @@
   .film.scena2 .promienie { opacity: 1; animation: obracaj 60s linear infinite; transition: opacity 1.8s ease; }
   @keyframes obracaj { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
   .plansza {
-    will-change: transform, opacity;
     backface-visibility: hidden;
     position: absolute;
     inset: 0;
@@ -336,7 +333,7 @@
     gap: clamp(10px, 4vw, 30px);
     margin-top: 32px;
   }
-  .elf { width: clamp(58px, 15vw, 92px); height: auto; will-change: transform; animation: elfPodskok .68s ease-in-out infinite alternate; }
+  .elf { width: clamp(58px, 15vw, 92px); height: auto; animation: elfPodskok .68s ease-in-out infinite alternate; }
   .elf:nth-child(2) { animation-delay: .18s; }
   .elf:nth-child(3) { animation-delay: .36s; }
   .elf:nth-child(4) { animation-delay: .1s; }
@@ -546,10 +543,13 @@
   }
   .film.podpisano .zamknij { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 2.45s both; }
   .zamknij:hover:not([disabled]) { background: rgba(240,196,140,.18); box-shadow: none; }
-  @media (max-width: 460px) {
+  @media (max-width: 600px) {
     .stopka { flex-direction: column; gap: 6px; }
     .pieczec { bottom: 138px; }
-    .scena-koperty { --lot: 38vw; }
+    .scena-koperty { --lot: 34vw; height: clamp(320px, 52vh, 400px); }
+    .koperta { left: 1%; width: 68vw; height: 46vw; max-width: 300px; max-height: 202px; }
+    .strefa-podpisu { left: 4%; right: 10%; bottom: 5%; height: 54%; }
+    .skrzynka { width: 30vw; }
   }
   @media (prefers-reduced-motion: reduce) {
     .promienie, .pylek, .snieg, .swiatelka { display: none; }
@@ -667,7 +667,7 @@
   /* cieple swiatelka w tle */
   const swiatelka = document.getElementById('swiatelka');
   if (!spokojnie) {
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 10; i++) {
       const punkt = document.createElement('span');
       const rozmiar = 26 + Math.random() * 74;
       punkt.style.left = Math.random() * 100 + 'vw';
@@ -684,7 +684,7 @@
   const snieg = document.getElementById('snieg');
   if (!spokojnie) {
     const znaki = ['❄', '•', '•'];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 12; i++) {
       const platek = document.createElement('span');
       platek.className = 'platek';
       platek.textContent = znaki[Math.floor(Math.random() * znaki.length)];
@@ -700,7 +700,7 @@
 
   function zrobPylek() {
     pylek.innerHTML = '';
-    for (let i = 0; i < 55; i++) {
+    for (let i = 0; i < 18; i++) {
       const ziarno = document.createElement('span');
       const rozmiar = 2 + Math.random() * 4;
       ziarno.style.left = Math.random() * 100 + 'vw';
@@ -758,13 +758,16 @@
   });
   strefaPodpisu.addEventListener('pointermove', (e) => {
     if (!rysuje || !ostatniPunkt) return;
-    const punkt = punktPodpisu(e);
-    dlugoscPodpisu += Math.hypot(punkt.x - ostatniPunkt.x, punkt.y - ostatniPunkt.y);
+    const zdarzenia = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     ctxPodpisu.beginPath();
     ctxPodpisu.moveTo(ostatniPunkt.x, ostatniPunkt.y);
-    ctxPodpisu.lineTo(punkt.x, punkt.y);
+    for (const zdarzenie of zdarzenia) {
+      const punkt = punktPodpisu(zdarzenie);
+      dlugoscPodpisu += Math.hypot(punkt.x - ostatniPunkt.x, punkt.y - ostatniPunkt.y);
+      ctxPodpisu.lineTo(punkt.x, punkt.y);
+      ostatniPunkt = punkt;
+    }
     ctxPodpisu.stroke();
-    ostatniPunkt = punkt;
     if (dlugoscPodpisu > 24) wyslijKoperte.disabled = false;
   });
   ['pointerup', 'pointercancel'].forEach((nazwa) => {
