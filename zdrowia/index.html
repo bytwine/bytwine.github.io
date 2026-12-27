@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#eef3e2">
+<meta name="theme-color" content="#171310">
 <title>Bon na wyzdrowienie</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -12,11 +12,26 @@
   body {
     min-height: 100vh;
     min-height: 100dvh;
-    background: linear-gradient(160deg, #f7f2e4 0%, #edf3e1 52%, #dfeccf 100%);
-    color: #22301f;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255, 176, 92, .20), transparent 34rem),
+      radial-gradient(circle at 86% 88%, rgba(255, 138, 76, .13), transparent 30rem),
+      linear-gradient(165deg, #211a14 0%, #171310 52%, #101a13 100%);
+    color: #f3ead9;
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
+  }
+  .swiatelka { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .swiatelka span {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,205,140,.95), rgba(255,170,90,0) 68%);
+    opacity: .5;
+    animation: migotanie ease-in-out infinite alternate;
+  }
+  @keyframes migotanie {
+    from { opacity: .18; transform: scale(.82); }
+    to { opacity: .62; transform: scale(1.12); }
   }
   main {
     position: relative;
@@ -30,43 +45,44 @@
   .bon {
     position: relative;
     width: min(660px, 100%);
-    background: rgba(255, 255, 250, .9);
-    border: 1px solid rgba(49, 92, 64, .13);
-    border-radius: 38px;
+    background: linear-gradient(160deg, rgba(52,42,32,.92), rgba(34,42,34,.94));
+    border: 1px solid rgba(255, 205, 150, .16);
+    border-radius: 40px;
     padding: clamp(36px, 8vw, 58px) clamp(24px, 7vw, 56px) clamp(32px, 7vw, 46px);
     text-align: center;
-    box-shadow: 0 30px 70px rgba(64, 84, 48, .18), 0 6px 18px rgba(64, 84, 48, .08);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    animation: bonWejscie .9s cubic-bezier(.2,.85,.25,1) both, bonKolysanie 7s ease-in-out 1s infinite;
+    box-shadow: 0 34px 80px rgba(0,0,0,.5), 0 0 70px rgba(255,166,88,.10), inset 0 1px 0 rgba(255,235,205,.10);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    animation: bonWejscie 1.15s cubic-bezier(.16,.84,.3,1) both, bonKolysanie 8s ease-in-out 1.2s infinite;
+    will-change: transform;
   }
   @keyframes bonWejscie {
-    from { opacity: 0; transform: translateY(30px) scale(.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    from { opacity: 0; transform: translateY(36px) scale(.975); filter: blur(6px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
   }
   @keyframes bonKolysanie {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
+    50% { transform: translateY(-6px); }
   }
-  .bon > *:not(.pieczec) { animation: elementWejscie .8s cubic-bezier(.2,.85,.25,1) backwards; }
-  .bon > *:nth-child(1) { animation-delay: .12s; }
-  .bon > *:nth-child(2) { animation-delay: .24s; }
-  .bon > *:nth-child(3) { animation-delay: .36s; }
-  .bon > *:nth-child(4) { animation-delay: .5s; }
-  .bon > *:nth-child(5) { animation-delay: .64s; }
-  .bon > *:nth-child(6) { animation-delay: .78s; }
-  .bon > *:nth-child(7) { animation-delay: .92s; }
-  .bon > *:nth-child(8) { animation-delay: 1.06s; }
+  .bon > *:not(.pieczec) { animation: elementWejscie 1s cubic-bezier(.16,.84,.3,1) backwards; }
+  .bon > *:nth-child(1) { animation-delay: .15s; }
+  .bon > *:nth-child(2) { animation-delay: .3s; }
+  .bon > *:nth-child(3) { animation-delay: .45s; }
+  .bon > *:nth-child(4) { animation-delay: .62s; }
+  .bon > *:nth-child(5) { animation-delay: .79s; }
+  .bon > *:nth-child(6) { animation-delay: .96s; }
+  .bon > *:nth-child(7) { animation-delay: 1.13s; }
+  .bon > *:nth-child(8) { animation-delay: 1.3s; }
   @keyframes elementWejscie {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+    to { opacity: 1; transform: translateY(0); filter: blur(0); }
   }
   .numer {
     display: inline-block;
     padding: 7px 16px;
     border-radius: 999px;
-    background: #e6f0da;
-    color: #3d6b4a;
+    background: rgba(255, 196, 120, .14);
+    color: #f0c48c;
     font-size: .82rem;
     font-weight: 650;
     letter-spacing: .04em;
@@ -77,49 +93,50 @@
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -.03em;
-    color: #1e3a28;
+    color: #f7eeda;
   }
-  h1 .zielony { color: #3d8557; }
+  h1 .zielony { color: #9ed3a6; }
   .linia {
     display: flex;
     align-items: center;
     gap: 14px;
     margin: 26px auto;
     max-width: 400px;
-    color: #7fae8a;
-    animation: liniaRosnie 1.1s cubic-bezier(.2,.85,.25,1) .55s backwards;
+    color: #d9a05f;
+    animation: liniaRosnie 1.3s cubic-bezier(.16,.84,.3,1) .65s backwards;
   }
   .linia::before, .linia::after {
     content: "";
     flex: 1;
     height: 2px;
     border-radius: 999px;
-    background: linear-gradient(90deg, transparent, #b9d3ae);
+    background: linear-gradient(90deg, transparent, rgba(217,160,95,.55));
   }
-  .linia::after { background: linear-gradient(90deg, #b9d3ae, transparent); }
+  .linia::after { background: linear-gradient(90deg, rgba(217,160,95,.55), transparent); }
   @keyframes liniaRosnie {
-    from { opacity: 0; transform: scaleX(.4); }
+    from { opacity: 0; transform: scaleX(.35); }
     to { opacity: 1; transform: scaleX(1); }
   }
   .opis {
     max-width: 480px;
     margin: 0 auto;
     font-size: clamp(1.02rem, 3.8vw, 1.16rem);
-    line-height: 1.65;
-    color: #42513d;
+    line-height: 1.68;
+    color: rgba(243,234,217,.82);
   }
-  .opis em { color: #2f6b45; font-style: normal; font-weight: 700; }
+  .opis em { color: #b7e2bd; font-style: normal; font-weight: 700; }
   .dedykacja {
     margin: 26px auto 0;
     max-width: 480px;
-    padding: 16px 20px;
-    border-radius: 22px;
-    background: #eef5e4;
+    padding: 17px 21px;
+    border-radius: 24px;
+    background: rgba(255, 196, 120, .10);
+    border: 1px solid rgba(255, 205, 150, .12);
     font-size: clamp(1rem, 3.8vw, 1.12rem);
-    line-height: 1.55;
-    color: #3c4c38;
+    line-height: 1.58;
+    color: rgba(243,234,217,.9);
   }
-  .dedykacja b { color: #2f6b45; }
+  .dedykacja b { color: #f0c48c; }
   .warunki {
     display: flex;
     flex-wrap: wrap;
@@ -130,46 +147,43 @@
   .warunki span {
     padding: 9px 15px;
     border-radius: 999px;
-    background: #f4efe0;
-    color: #5d5a43;
+    background: rgba(255,255,255,.06);
+    color: rgba(243,234,217,.72);
     font-size: .92rem;
     white-space: nowrap;
+    transition: transform .35s cubic-bezier(.16,.84,.3,1), background .35s ease;
   }
-  .warunki b { color: #22301f; }
+  .warunki span:hover { transform: translateY(-2px); background: rgba(255,255,255,.1); }
+  .warunki b { color: #f7eeda; }
   button {
     margin-top: 32px;
     padding: 17px 46px;
     border: 0;
     border-radius: 999px;
-    background: linear-gradient(135deg, #3d8557, #2f6b45);
-    color: #fff;
+    background: linear-gradient(135deg, #e8a35c, #c97b3d);
+    color: #2a1a0d;
     font: inherit;
     font-size: 1.08rem;
-    font-weight: 750;
+    font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 16px 34px rgba(47, 107, 69, .32);
-    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    box-shadow: 0 18px 38px rgba(201,123,61,.34), inset 0 1px 0 rgba(255,255,255,.35);
+    transition: transform .4s cubic-bezier(.16,.84,.3,1), box-shadow .4s ease, filter .4s ease;
   }
-  button:hover:not([disabled]) { transform: translateY(-2px) scale(1.015); box-shadow: 0 20px 40px rgba(47,107,69,.36); filter: brightness(1.04); }
-  button:active:not([disabled]) { transform: translateY(0) scale(.98); }
-  button:focus-visible { outline: 3px solid #9a4a3a; outline-offset: 3px; }
-  button[disabled] { background: #9db29a; box-shadow: none; cursor: default; }
-  .status {
-    display: none;
-    margin-top: 20px;
-    color: #2f6b45;
-    font-weight: 600;
-  }
-  body.odebrany .status { display: block; }
+  button:hover:not([disabled]) { transform: translateY(-3px) scale(1.02); box-shadow: 0 24px 46px rgba(201,123,61,.4); filter: brightness(1.05); }
+  button:active:not([disabled]) { transform: translateY(0) scale(.98); transition-duration: .12s; }
+  button:focus-visible { outline: 3px solid #f0c48c; outline-offset: 3px; }
+  button[disabled] { background: #6f6252; color: rgba(243,234,217,.75); box-shadow: none; cursor: default; }
+  .status { display: none; margin-top: 20px; color: #b7e2bd; font-weight: 650; }
+  body.odebrany .status { display: block; animation: elementWejscie .8s cubic-bezier(.16,.84,.3,1) both; }
   .pieczec {
     position: absolute;
     right: clamp(16px, 6vw, 42px);
     bottom: clamp(78px, 14vw, 104px);
     padding: 9px 18px;
-    border: 3px solid rgba(154, 74, 58, .85);
+    border: 3px solid rgba(224, 122, 96, .9);
     border-radius: 16px;
-    background: rgba(255,255,255,.35);
-    color: #9a4a3a;
+    background: rgba(23,19,16,.35);
+    color: #eda188;
     font-size: clamp(1rem, 4vw, 1.25rem);
     font-weight: 800;
     letter-spacing: .14em;
@@ -179,19 +193,19 @@
     pointer-events: none;
   }
   body.odebrany .pieczec {
-    opacity: .92;
+    opacity: .95;
     transform: rotate(-9deg) scale(1);
-    transition: transform .18s ease-in, opacity .18s ease-in;
+    transition: transform .22s cubic-bezier(.2,1.4,.3,1), opacity .2s ease-in;
   }
   .stopka {
     margin-top: 30px;
     padding-top: 18px;
-    border-top: 1px solid rgba(49,92,64,.13);
+    border-top: 1px solid rgba(255,205,150,.13);
     display: flex;
     justify-content: space-between;
     gap: 14px;
     font-size: .8rem;
-    color: #7c8a72;
+    color: rgba(243,234,217,.48);
   }
 
   /* ---------- snieg ---------- */
@@ -199,8 +213,8 @@
   .platek {
     position: absolute;
     top: -4vh;
-    color: #fffdf4;
-    text-shadow: 0 1px 3px rgba(90,70,40,.3);
+    color: #fff6e6;
+    text-shadow: 0 0 8px rgba(255,205,150,.55);
     opacity: 0;
     animation: spadanie linear infinite;
     will-change: transform;
@@ -213,18 +227,20 @@
     100% { transform: translate3d(calc(var(--dryf) * -0.6), 108vh, 0) rotate(360deg); opacity: 0; }
   }
 
-  /* ---------- film po odebraniu ---------- */
+  /* ---------- film ---------- */
   .film {
     position: fixed;
     inset: 0;
     z-index: 20;
     display: none;
-    background: radial-gradient(circle at 50% 38%, #1d3a28 0%, #12241a 58%, #0b1710 100%);
-    color: #f4f7ec;
+    background:
+      radial-gradient(circle at 50% 36%, rgba(255,176,92,.20), transparent 36rem),
+      radial-gradient(circle at 50% 42%, #2a2118 0%, #1a140f 58%, #100d0a 100%);
+    color: #f7eeda;
     overflow: hidden;
     text-align: center;
   }
-  .film.gra { display: block; animation: filmIn .7s ease both; }
+  .film.gra { display: block; animation: filmIn .9s ease both; }
   @keyframes filmIn { from { opacity: 0; } to { opacity: 1; } }
   .promienie {
     position: absolute;
@@ -233,12 +249,12 @@
     width: 150vmax;
     height: 150vmax;
     transform: translate(-50%,-50%);
-    background: repeating-conic-gradient(from 0deg, rgba(232,201,122,.07) 0deg 6deg, transparent 6deg 14deg);
+    background: repeating-conic-gradient(from 0deg, rgba(255,196,120,.06) 0deg 6deg, transparent 6deg 14deg);
     border-radius: 50%;
     opacity: 0;
     pointer-events: none;
   }
-  .film.scena2 .promienie { opacity: 1; animation: obracaj 52s linear infinite; transition: opacity 1.4s ease; }
+  .film.scena2 .promienie { opacity: 1; animation: obracaj 60s linear infinite; transition: opacity 1.8s ease; }
   @keyframes obracaj { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
   .plansza {
     position: absolute;
@@ -246,7 +262,7 @@
     z-index: 2;
     display: grid;
     place-content: center;
-    padding: 10vh 22px;
+    padding: 9vh 22px;
     opacity: 0;
     pointer-events: none;
   }
@@ -254,8 +270,8 @@
     justify-self: center;
     padding: 8px 18px;
     border-radius: 999px;
-    background: rgba(232,201,122,.14);
-    color: #e8c97a;
+    background: rgba(255,196,120,.13);
+    color: #f0c48c;
     font-size: clamp(.78rem, 3vw, .95rem);
     font-weight: 700;
     letter-spacing: .22em;
@@ -272,20 +288,21 @@
   .plansza .podpis {
     margin-top: 20px;
     font-size: clamp(1rem, 4vw, 1.28rem);
-    color: rgba(244,247,236,.78);
+    color: rgba(247,238,218,.76);
   }
-  .film.scena1 .p1 { animation: plansza 2.1s ease both; }
-  .film.scena2 .p2 { animation: plansza 2.6s ease both; }
-  .film.scena3 .p3 { animation: plansza 2.6s ease both; }
-  .film.scena4 .p4 { animation: plansza 2.9s ease both; }
-  .film.scena5 .p5 { animation: finalIn 1.1s cubic-bezier(.2,.85,.25,1) both; pointer-events: auto; }
+  .film.scena1 .p1 { animation: plansza 2.2s cubic-bezier(.3,.7,.3,1) both; }
+  .film.scena2 .p2 { animation: plansza 2.7s cubic-bezier(.3,.7,.3,1) both; }
+  .film.scena3 .p3 { animation: plansza 2.7s cubic-bezier(.3,.7,.3,1) both; }
+  .film.scena4 .p4 { animation: plansza 3s cubic-bezier(.3,.7,.3,1) both; }
+  .film.scena5 .p5 { animation: plansza 2.9s cubic-bezier(.3,.7,.3,1) both; }
+  .film.scena6 .p6 { animation: finalIn 1.2s cubic-bezier(.16,.84,.3,1) both; pointer-events: auto; }
   @keyframes plansza {
-    0% { opacity: 0; transform: translateY(24px) scale(.97); filter: blur(6px); }
-    18%, 82% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    100% { opacity: 0; transform: translateY(-18px) scale(1.02); filter: blur(5px); }
+    0% { opacity: 0; transform: translateY(34px) scale(.965); filter: blur(8px); }
+    20%, 80% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    100% { opacity: 0; transform: translateY(-26px) scale(1.025); filter: blur(7px); }
   }
   @keyframes finalIn {
-    from { opacity: 0; transform: translateY(28px) scale(.97); filter: blur(6px); }
+    from { opacity: 0; transform: translateY(30px) scale(.97); filter: blur(7px); }
     to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
   }
   .plus100 {
@@ -294,20 +311,20 @@
     line-height: 1;
     font-weight: 800;
     letter-spacing: -.04em;
-    color: #e8c97a;
+    color: #f0c48c;
   }
   .pylek { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .pylek span {
     position: absolute;
     bottom: -12px;
     border-radius: 50%;
-    background: #e8c97a;
+    background: #f0c48c;
     opacity: 0;
     animation: unoszenie linear forwards;
   }
   @keyframes unoszenie {
     0% { transform: translate3d(0,0,0); opacity: 0; }
-    14% { opacity: .7; }
+    14% { opacity: .65; }
     100% { transform: translate3d(var(--dryf), -108vh, 0); opacity: 0; }
   }
   .elfy {
@@ -317,7 +334,7 @@
     gap: clamp(10px, 4vw, 30px);
     margin-top: 32px;
   }
-  .elf { width: clamp(58px, 15vw, 92px); height: auto; animation: elfPodskok .62s ease-in-out infinite alternate; }
+  .elf { width: clamp(58px, 15vw, 92px); height: auto; animation: elfPodskok .68s ease-in-out infinite alternate; }
   .elf:nth-child(2) { animation-delay: .18s; }
   .elf:nth-child(3) { animation-delay: .36s; }
   .elf:nth-child(4) { animation-delay: .1s; }
@@ -326,37 +343,168 @@
     from { transform: translateY(0) rotate(-2deg); }
     to { transform: translateY(-13px) rotate(2deg); }
   }
-  .elf .czapka { transform-origin: 50px 34px; animation: czapkaMachanie 1.1s ease-in-out infinite alternate; }
+  .elf .czapka { transform-origin: 50px 34px; animation: czapkaMachanie 1.2s ease-in-out infinite alternate; }
   @keyframes czapkaMachanie {
     from { transform: rotate(-5deg); }
     to { transform: rotate(6deg); }
   }
-  .zamknij {
-    margin-top: 36px;
-    background: rgba(244,247,236,.12);
-    color: #f4f7ec;
-    border: 1px solid rgba(232,201,122,.55);
-    box-shadow: none;
-  }
-  .zamknij:hover:not([disabled]) { background: rgba(232,201,122,.2); box-shadow: none; }
   .kod {
     margin-top: 24px;
     font-size: .85rem;
     letter-spacing: .24em;
     text-indent: .24em;
-    color: rgba(244,247,236,.6);
+    color: rgba(247,238,218,.55);
   }
+
+  /* ---------- koperta i skrzynka ---------- */
+  .scena-koperty {
+    --lot: min(36vw, 225px);
+    position: relative;
+    width: min(600px, 92vw);
+    height: clamp(270px, 42vh, 350px);
+    margin: 26px auto 0;
+  }
+  .koperta {
+    position: absolute;
+    left: 4%;
+    bottom: 12%;
+    width: clamp(190px, 44vw, 250px);
+    height: clamp(128px, 30vw, 168px);
+    z-index: 3;
+  }
+  .film.scena6 .koperta { animation: kopertaLeci 1.7s cubic-bezier(.45,.05,.3,1) 2.55s both; }
+  @keyframes kopertaLeci {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+    55% { transform: translate(calc(var(--lot) * .62), -74px) rotate(7deg) scale(.72); opacity: 1; }
+    100% { transform: translate(var(--lot), -38px) rotate(10deg) scale(.3); opacity: 0; }
+  }
+  .list {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    top: -46%;
+    height: 88%;
+    z-index: 1;
+    display: grid;
+    place-content: center;
+    gap: 4px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #f7eeda, #ecdcc0);
+    color: #3a2c1c;
+    box-shadow: 0 18px 36px rgba(0,0,0,.35);
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+  .list small { font-weight: 650; color: #8a6a44; letter-spacing: .14em; text-transform: uppercase; font-size: .68rem; }
+  .film.scena6 .list { animation: listDoKoperty 1.55s cubic-bezier(.3,.7,.3,1) .35s both; }
+  @keyframes listDoKoperty {
+    0% { transform: translateY(-26px) rotate(-1.5deg); }
+    55% { transform: translateY(8px) rotate(.6deg); }
+    100% { transform: translateY(58%) rotate(0deg); }
+  }
+  .koperta-przod {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 22px;
+    background: linear-gradient(155deg, #e9c48f, #d9a86c);
+    box-shadow: 0 24px 48px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.45);
+    overflow: hidden;
+  }
+  .koperta-przod::before, .koperta-przod::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(32deg, transparent 49.4%, rgba(122,84,44,.28) 50%, transparent 50.6%),
+                linear-gradient(-32deg, transparent 49.4%, rgba(122,84,44,.28) 50%, transparent 50.6%);
+  }
+  .klapka {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 56%;
+    z-index: 3;
+    background: linear-gradient(180deg, #f0d2a2, #e0b47c);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    border-radius: 22px 22px 0 0;
+  }
+  .film.scena6 .klapka { animation: klapkaZamyka .85s cubic-bezier(.3,.7,.3,1) 1.75s both; }
+  @keyframes klapkaZamyka {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  .pieczec-woskowa {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #c65f4a, #9a4a3a 68%);
+    color: #f7eeda;
+    font-size: 1.05rem;
+    box-shadow: 0 8px 18px rgba(0,0,0,.35);
+    transform: translate(-50%,-50%) scale(0);
+  }
+  .film.scena6 .pieczec-woskowa { animation: wosk .55s cubic-bezier(.2,1.5,.3,1) 2.35s both; }
+  @keyframes wosk {
+    from { transform: translate(-50%,-50%) scale(0) rotate(-30deg); }
+    to { transform: translate(-50%,-50%) scale(1) rotate(0deg); }
+  }
+  .skrzynka {
+    position: absolute;
+    right: 1%;
+    bottom: 4%;
+    width: clamp(128px, 30vw, 172px);
+    z-index: 2;
+    filter: drop-shadow(0 22px 30px rgba(0,0,0,.45));
+  }
+  .film.scena6 .skrzynka { animation: skrzynkaReaguje .8s cubic-bezier(.2,1.4,.3,1) 4.05s both; }
+  @keyframes skrzynkaReaguje {
+    0% { transform: translateY(0) rotate(0deg); }
+    35% { transform: translateY(-9px) rotate(-2deg); }
+    65% { transform: translateY(2px) rotate(1.4deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+  }
+  .wyslano {
+    margin-top: 6px;
+    font-size: clamp(1.35rem, 5vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    opacity: 0;
+  }
+  .film.scena6 .wyslano { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 4.35s both; }
+  .zamknij {
+    margin-top: 26px;
+    background: rgba(247,238,218,.1);
+    color: #f7eeda;
+    border: 1px solid rgba(240,196,140,.5);
+    box-shadow: none;
+    opacity: 0;
+  }
+  .film.scena6 .zamknij { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 4.85s both; }
+  .zamknij:hover:not([disabled]) { background: rgba(240,196,140,.18); box-shadow: none; }
   @media (max-width: 460px) {
     .stopka { flex-direction: column; gap: 6px; }
     .pieczec { bottom: 138px; }
+    .scena-koperty { --lot: 38vw; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .promienie, .pylek, .snieg { display: none; }
+    .promienie, .pylek, .snieg, .swiatelka { display: none; }
     .bon, .elf, .elf .czapka { animation: none; }
+    .film.scena6 .koperta, .film.scena6 .list, .film.scena6 .klapka,
+    .film.scena6 .pieczec-woskowa, .film.scena6 .wyslano, .film.scena6 .zamknij { animation-duration: .01ms; animation-delay: 0s; }
   }
 </style>
 </head>
 <body>
+<div class="swiatelka" id="swiatelka" aria-hidden="true"></div>
 <main>
   <section class="bon" aria-labelledby="tytul">
     <p class="numer">Bon nr 001 / 2026</p>
@@ -418,6 +566,29 @@
     <p class="duze">Wyzdrowiej<br>szybko</p>
     <p class="podpis">herbata, koc i zero pośpiechu</p>
     <p class="kod">BON-ZDROWIE-2026</p>
+  </div>
+
+  <div class="plansza p6">
+    <p class="male">Na koniec</p>
+    <div class="scena-koperty" aria-hidden="true">
+      <div class="koperta">
+        <div class="list"><small>Bon</small><span>dla Anny</span></div>
+        <div class="koperta-przod"></div>
+        <div class="klapka"></div>
+        <div class="pieczec-woskowa">❦</div>
+      </div>
+      <svg class="skrzynka" viewBox="0 0 180 220" aria-hidden="true">
+        <rect x="82" y="118" width="16" height="96" rx="7" fill="#5a4632"/>
+        <path d="M28 118 L28 66 Q28 18 90 18 Q152 18 152 66 L152 118 Q152 132 138 132 L42 132 Q28 132 28 118 Z" fill="#8c4a3a"/>
+        <path d="M28 70 Q90 34 152 70 L152 118 Q152 132 138 132 L42 132 Q28 132 28 118 Z" fill="#a35745"/>
+        <rect x="52" y="58" width="76" height="13" rx="6.5" fill="#3a241c"/>
+        <circle cx="90" cy="98" r="17" fill="#f0c48c"/>
+        <path d="M82 98 L88 104 L100 90" stroke="#8c4a3a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="140" y="34" width="9" height="48" rx="4.5" fill="#d9a05f"/>
+        <path d="M149 36 L176 45 L149 56 Z" fill="#e8a35c"/>
+      </svg>
+    </div>
+    <p class="wyslano">Wysłane do Anny</p>
     <div><button class="zamknij" id="zamknij" type="button">Wróć do bonu</button></div>
   </div>
 </div>
@@ -429,9 +600,24 @@
   const zamknij = document.getElementById('zamknij');
   const spokojnie = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* elfy */
-  const elfSvg = '<svg class="elf" viewBox="0 0 100 118" aria-hidden="true"><g class="czapka"><path d="M50 2 L78 48 L22 48 Z" fill="#3d8557"/><circle cx="50" cy="6" r="6" fill="#e8c97a"/><rect x="20" y="44" width="60" height="9" rx="4.5" fill="#9a4a3a"/></g><path d="M28 66 L12 58 L26 78 Z" fill="#e9c39a"/><path d="M72 66 L88 58 L74 78 Z" fill="#e9c39a"/><circle cx="50" cy="70" r="21" fill="#f2d2ab"/><circle cx="43" cy="68" r="2.6" fill="#22301f"/><circle cx="57" cy="68" r="2.6" fill="#22301f"/><path d="M42 79 Q50 86 58 79" stroke="#9a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="76" r="4" fill="#e3a58f" opacity=".7"/><circle cx="64" cy="76" r="4" fill="#e3a58f" opacity=".7"/><path d="M32 118 L38 92 L62 92 L68 118 Z" fill="#3d8557"/><rect x="36" y="104" width="28" height="6" rx="3" fill="#e8c97a"/></svg>';
+  const elfSvg = '<svg class="elf" viewBox="0 0 100 118" aria-hidden="true"><g class="czapka"><path d="M50 2 L78 48 L22 48 Z" fill="#4d9a67"/><circle cx="50" cy="6" r="6" fill="#f0c48c"/><rect x="20" y="44" width="60" height="9" rx="4.5" fill="#c65f4a"/></g><path d="M28 66 L12 58 L26 78 Z" fill="#e9c39a"/><path d="M72 66 L88 58 L74 78 Z" fill="#e9c39a"/><circle cx="50" cy="70" r="21" fill="#f2d2ab"/><circle cx="43" cy="68" r="2.6" fill="#22301f"/><circle cx="57" cy="68" r="2.6" fill="#22301f"/><path d="M42 79 Q50 86 58 79" stroke="#c65f4a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="76" r="4" fill="#e3a58f" opacity=".7"/><circle cx="64" cy="76" r="4" fill="#e3a58f" opacity=".7"/><path d="M32 118 L38 92 L62 92 L68 118 Z" fill="#4d9a67"/><rect x="36" y="104" width="28" height="6" rx="3" fill="#f0c48c"/></svg>';
   document.getElementById('elfy').innerHTML = elfSvg.repeat(5);
+
+  /* cieple swiatelka w tle */
+  const swiatelka = document.getElementById('swiatelka');
+  if (!spokojnie) {
+    for (let i = 0; i < 26; i++) {
+      const punkt = document.createElement('span');
+      const rozmiar = 26 + Math.random() * 74;
+      punkt.style.left = Math.random() * 100 + 'vw';
+      punkt.style.top = Math.random() * 100 + 'vh';
+      punkt.style.width = rozmiar + 'px';
+      punkt.style.height = rozmiar + 'px';
+      punkt.style.animationDuration = (2.6 + Math.random() * 3.4) + 's';
+      punkt.style.animationDelay = (-Math.random() * 4) + 's';
+      swiatelka.appendChild(punkt);
+    }
+  }
 
   /* delikatny snieg w tle */
   const snieg = document.getElementById('snieg');
@@ -444,7 +630,7 @@
       platek.style.left = Math.random() * 100 + 'vw';
       platek.style.fontSize = (6 + Math.random() * 8) + 'px';
       platek.style.setProperty('--dryf', (Math.random() * 70 - 35) + 'px');
-      platek.style.setProperty('--widocznosc', (0.22 + Math.random() * 0.33).toFixed(2));
+      platek.style.setProperty('--widocznosc', (0.2 + Math.random() * 0.3).toFixed(2));
       platek.style.animationDuration = (13 + Math.random() * 9) + 's';
       platek.style.animationDelay = (-Math.random() * 20) + 's';
       snieg.appendChild(platek);
@@ -453,15 +639,15 @@
 
   function zrobPylek() {
     pylek.innerHTML = '';
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 55; i++) {
       const ziarno = document.createElement('span');
       const rozmiar = 2 + Math.random() * 4;
       ziarno.style.left = Math.random() * 100 + 'vw';
       ziarno.style.width = rozmiar + 'px';
       ziarno.style.height = rozmiar + 'px';
-      ziarno.style.setProperty('--dryf', (Math.random() * 140 - 70) + 'px');
-      ziarno.style.animationDuration = (4.5 + Math.random() * 4) + 's';
-      ziarno.style.animationDelay = (Math.random() * 2.4) + 's';
+      ziarno.style.setProperty('--dryf', (Math.random() * 130 - 65) + 'px');
+      ziarno.style.animationDuration = (5 + Math.random() * 4) + 's';
+      ziarno.style.animationDelay = (Math.random() * 2.6) + 's';
       pylek.appendChild(ziarno);
     }
   }
@@ -470,14 +656,15 @@
     film.className = 'film gra';
     zrobPylek();
     if (spokojnie) {
-      film.classList.add('scena5');
+      film.classList.add('scena6');
       return;
     }
     film.classList.add('scena1');
-    setTimeout(() => film.classList.add('scena2'), 2050);
-    setTimeout(() => film.classList.add('scena3'), 4550);
-    setTimeout(() => film.classList.add('scena4'), 7050);
-    setTimeout(() => film.classList.add('scena5'), 9900);
+    setTimeout(() => film.classList.add('scena2'), 2100);
+    setTimeout(() => film.classList.add('scena3'), 4650);
+    setTimeout(() => film.classList.add('scena4'), 7200);
+    setTimeout(() => film.classList.add('scena5'), 10100);
+    setTimeout(() => film.classList.add('scena6'), 12900);
   }
 
   przycisk.addEventListener('click', () => {
@@ -486,7 +673,7 @@
     przycisk.disabled = true;
     przycisk.textContent = 'Bon odebrany';
     if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
-    setTimeout(zagrajFilm, spokojnie ? 150 : 650);
+    setTimeout(zagrajFilm, spokojnie ? 150 : 700);
   });
 
   zamknij.addEventListener('click', () => {
