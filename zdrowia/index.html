@@ -254,7 +254,6 @@
   .film.scena1 .p1 { animation: plansza 2.1s ease both; }
   .film.scena2 .p2 { animation: plansza 2.6s ease both; }
   .film.scena3 .p3 { animation: plansza 2.6s ease both; }
-  .film.scena4 .p4 { animation: finalIn 1.2s cubic-bezier(.2,.85,.25,1) both; pointer-events: auto; }
   @keyframes plansza {
     0% { opacity: 0; transform: scale(.965); filter: blur(6px); }
     18%, 82% { opacity: 1; transform: scale(1); filter: blur(0); }
@@ -314,6 +313,82 @@
     text-indent: .3em;
     color: rgba(247,240,220,.62);
   }
+
+  /* ---------- ruch na bonie ---------- */
+  .bon { animation: bonWejscie 1s cubic-bezier(.2,.85,.25,1) both, bonKolysanie 7s ease-in-out 1.1s infinite; }
+  @keyframes bonWejscie {
+    from { opacity: 0; transform: translateY(34px) rotate(-.6deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0deg); }
+  }
+  @keyframes bonKolysanie {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-5px) rotate(.18deg); }
+  }
+  .bon > *:not(.pieczec) { animation: elementWejscie .9s cubic-bezier(.2,.85,.25,1) backwards; }
+  .bon > *:nth-child(1) { animation-delay: .15s; }
+  .bon > *:nth-child(2) { animation-delay: .28s; }
+  .bon > *:nth-child(3) { animation-delay: .4s; }
+  .bon > *:nth-child(4) { animation-delay: .52s; }
+  .bon > *:nth-child(5) { animation-delay: .66s; }
+  .bon > *:nth-child(6) { animation-delay: .8s; }
+  .bon > *:nth-child(7) { animation-delay: .94s; }
+  .bon > *:nth-child(8) { animation-delay: 1.08s; }
+  @keyframes elementWejscie {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .krzyz { animation: krzyzPuls 3.2s ease-in-out 1.2s infinite; }
+  @keyframes krzyzPuls {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.09); }
+  }
+  .linia { animation: liniaRosnie 1.2s cubic-bezier(.2,.85,.25,1) .6s backwards; }
+  @keyframes liniaRosnie {
+    from { opacity: 0; transform: scaleX(.35); }
+    to { opacity: 1; transform: scaleX(1); }
+  }
+  .dedykacja {
+    margin: 26px auto 0;
+    max-width: 470px;
+    font-style: italic;
+    font-size: clamp(1.02rem, 3.8vw, 1.18rem);
+    line-height: 1.6;
+    color: #5d4e35;
+  }
+  .dedykacja b { color: #315c40; font-weight: 600; }
+  .podpis-linia {
+    width: 190px;
+    margin: 12px auto 0;
+    border-top: 1px solid #b39b62;
+  }
+  button { transition: background .15s ease, transform .18s ease, box-shadow .18s ease; }
+  button:hover:not([disabled]) { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(49,92,64,.28); }
+  button:active:not([disabled]) { transform: translateY(0) scale(.98); }
+
+  /* ---------- elfy ---------- */
+  .film.scena4 .p4 { animation: plansza 2.9s ease both; }
+  .film.scena5 .p5 { animation: finalIn 1.2s cubic-bezier(.2,.85,.25,1) both; pointer-events: auto; }
+  .elfy {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(10px, 4vw, 30px);
+    margin-top: 30px;
+  }
+  .elf { width: clamp(58px, 15vw, 92px); height: auto; animation: elfPodskok .62s ease-in-out infinite alternate; }
+  .elf:nth-child(2) { animation-delay: .18s; }
+  .elf:nth-child(3) { animation-delay: .36s; }
+  .elf:nth-child(4) { animation-delay: .1s; }
+  .elf:nth-child(5) { animation-delay: .28s; }
+  @keyframes elfPodskok {
+    from { transform: translateY(0) rotate(-2deg); }
+    to { transform: translateY(-13px) rotate(2deg); }
+  }
+  .elf .czapka { transform-origin: 50px 34px; animation: czapkaMachanie 1.1s ease-in-out infinite alternate; }
+  @keyframes czapkaMachanie {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(6deg); }
+  }
   @media (prefers-reduced-motion: reduce) {
     .film::before, .promienie, .pylek { display: none; }
   }
@@ -333,6 +408,9 @@
     <div class="linia" aria-hidden="true">❦</div>
 
     <p class="opis">Niniejszy bon uprawnia okaziciela do <em>pełnego wyzdrowienia</em>, spokojnego odpoczynku oraz powrotu do formy w możliwie najkrótszym terminie.</p>
+
+    <p class="dedykacja">Uroczyście przekazuje <b>Kuba Świder</b> dla <b>Anny</b>.</p>
+    <div class="podpis-linia" aria-hidden="true"></div>
 
     <p class="warunki">
       <span>Herbata: <b>zalecana</b></span> ·
@@ -375,6 +453,12 @@
   </div>
 
   <div class="plansza p4">
+    <p class="male">Uwaga, uwaga</p>
+    <p class="duze">Nasze Elfy<br>zaczną działać<br>wkrótce</p>
+    <div class="elfy"><svg class="elf" viewBox="0 0 100 118" aria-hidden="true"><g class="czapka"><path d="M50 2 L78 48 L22 48 Z" fill="#315c40"/><circle cx="50" cy="6" r="6" fill="#e8c97a"/><rect x="20" y="44" width="60" height="9" rx="4" fill="#9a4a3a"/></g><path d="M28 66 L12 58 L26 78 Z" fill="#e9c39a"/><path d="M72 66 L88 58 L74 78 Z" fill="#e9c39a"/><circle cx="50" cy="70" r="21" fill="#f2d2ab"/><circle cx="43" cy="68" r="2.6" fill="#2c2318"/><circle cx="57" cy="68" r="2.6" fill="#2c2318"/><path d="M42 79 Q50 86 58 79" stroke="#9a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="76" r="4" fill="#e3a58f" opacity=".7"/><circle cx="64" cy="76" r="4" fill="#e3a58f" opacity=".7"/><path d="M32 118 L38 92 L62 92 L68 118 Z" fill="#315c40"/><rect x="36" y="104" width="28" height="6" fill="#b08d3e"/></svg><svg class="elf" viewBox="0 0 100 118" aria-hidden="true"><g class="czapka"><path d="M50 2 L78 48 L22 48 Z" fill="#315c40"/><circle cx="50" cy="6" r="6" fill="#e8c97a"/><rect x="20" y="44" width="60" height="9" rx="4" fill="#9a4a3a"/></g><path d="M28 66 L12 58 L26 78 Z" fill="#e9c39a"/><path d="M72 66 L88 58 L74 78 Z" fill="#e9c39a"/><circle cx="50" cy="70" r="21" fill="#f2d2ab"/><circle cx="43" cy="68" r="2.6" fill="#2c2318"/><circle cx="57" cy="68" r="2.6" fill="#2c2318"/><path d="M42 79 Q50 86 58 79" stroke="#9a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="76" r="4" fill="#e3a58f" opacity=".7"/><circle cx="64" cy="76" r="4" fill="#e3a58f" opacity=".7"/><path d="M32 118 L38 92 L62 92 L68 118 Z" fill="#315c40"/><rect x="36" y="104" width="28" height="6" fill="#b08d3e"/></svg><svg class="elf" viewBox="0 0 100 118" aria-hidden="true"><g class="czapka"><path d="M50 2 L78 48 L22 48 Z" fill="#315c40"/><circle cx="50" cy="6" r="6" fill="#e8c97a"/><rect x="20" y="44" width="60" height="9" rx="4" fill="#9a4a3a"/></g><path d="M28 66 L12 58 L26 78 Z" fill="#e9c39a"/><path d="M72 66 L88 58 L74 78 Z" fill="#e9c39a"/><circle cx="50" cy="70" r="21" fill="#f2d2ab"/><circle cx="43" cy="68" r="2.6" fill="#2c2318"/><circle cx="57" cy="68" r="2.6" fill="#2c2318"/><path d="M42 79 Q50 86 58 79" stroke="#9a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="76" r="4" fill="#e3a58f" opacity=".7"/><circle cx="64" cy="76" r="4" fill="#e3a58f" opacity=".7"/><path d="M32 118 L38 92 L62 92 L68 118 Z" fill="#315c40"/><rect x="36" y="104" width="28" height="6" fill="#b08d3e"/></svg><svg class="elf" viewBox="0 0 100 118" aria-hidden="true"><g class="czapka"><path d="M50 2 L78 48 L22 48 Z" fill="#315c40"/><circle cx="50" cy="6" r="6" fill="#e8c97a"/><rect x="20" y="44" width="60" height="9" rx="4" fill="#9a4a3a"/></g><path d="M28 66 L12 58 L26 78 Z" fill="#e9c39a"/><path d="M72 66 L88 58 L74 78 Z" fill="#e9c39a"/><circle cx="50" cy="70" r="21" fill="#f2d2ab"/><circle cx="43" cy="68" r="2.6" fill="#2c2318"/><circle cx="57" cy="68" r="2.6" fill="#2c2318"/><path d="M42 79 Q50 86 58 79" stroke="#9a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="76" r="4" fill="#e3a58f" opacity=".7"/><circle cx="64" cy="76" r="4" fill="#e3a58f" opacity=".7"/><path d="M32 118 L38 92 L62 92 L68 118 Z" fill="#315c40"/><rect x="36" y="104" width="28" height="6" fill="#b08d3e"/></svg><svg class="elf" viewBox="0 0 100 118" aria-hidden="true"><g class="czapka"><path d="M50 2 L78 48 L22 48 Z" fill="#315c40"/><circle cx="50" cy="6" r="6" fill="#e8c97a"/><rect x="20" y="44" width="60" height="9" rx="4" fill="#9a4a3a"/></g><path d="M28 66 L12 58 L26 78 Z" fill="#e9c39a"/><path d="M72 66 L88 58 L74 78 Z" fill="#e9c39a"/><circle cx="50" cy="70" r="21" fill="#f2d2ab"/><circle cx="43" cy="68" r="2.6" fill="#2c2318"/><circle cx="57" cy="68" r="2.6" fill="#2c2318"/><path d="M42 79 Q50 86 58 79" stroke="#9a4a3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="36" cy="76" r="4" fill="#e3a58f" opacity=".7"/><circle cx="64" cy="76" r="4" fill="#e3a58f" opacity=".7"/><path d="M32 118 L38 92 L62 92 L68 118 Z" fill="#315c40"/><rect x="36" y="104" width="28" height="6" fill="#b08d3e"/></svg></div>
+  </div>
+
+  <div class="plansza p5">
     <p class="male">Finał</p>
     <p class="duze">Wyzdrowiej<br>szybko</p>
     <p class="podpis">herbata, koc i święty spokój</p>
@@ -409,13 +493,14 @@
     film.className = 'film gra';
     zrobPylek();
     if (spokojnie) {
-      film.classList.add('scena4');
+      film.classList.add('scena5');
       return;
     }
     film.classList.add('scena1');
     setTimeout(() => film.classList.add('scena2'), 2050);
     setTimeout(() => film.classList.add('scena3'), 4550);
     setTimeout(() => film.classList.add('scena4'), 7050);
+    setTimeout(() => film.classList.add('scena5'), 9900);
   }
 
   przycisk.addEventListener('click', () => {
