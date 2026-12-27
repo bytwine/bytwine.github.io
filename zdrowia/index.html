@@ -389,8 +389,77 @@
     from { transform: rotate(-5deg); }
     to { transform: rotate(6deg); }
   }
+
+  /* ---------- snieg ---------- */
+  .snieg { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+  .platek {
+    position: absolute;
+    top: -4vh;
+    color: #fffdf4;
+    text-shadow: 0 1px 3px rgba(90,70,40,.35);
+    opacity: 0;
+    animation: spadanie linear infinite;
+    will-change: transform;
+  }
+  @keyframes spadanie {
+    0% { transform: translate3d(0,-4vh,0) rotate(0deg); opacity: 0; }
+    8% { opacity: var(--widocznosc); }
+    50% { transform: translate3d(var(--dryf), 52vh, 0) rotate(180deg); }
+    92% { opacity: var(--widocznosc); }
+    100% { transform: translate3d(calc(var(--dryf) * -0.6), 108vh, 0) rotate(360deg); opacity: 0; }
+  }
+
+  /* ---------- ulepszacze ---------- */
+  .ulepszacze { margin: 30px auto 0; max-width: 540px; }
+  .ulepszacze h2 {
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .38em;
+    text-indent: .38em;
+    text-transform: uppercase;
+    color: #6d5a38;
+  }
+  .ulepszacze-siatka {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .ulepszacz {
+    margin-top: 0;
+    padding: 14px 8px 12px;
+    background: rgba(255,252,240,.65);
+    color: #453824;
+    border: 1px solid #c3ab74;
+    letter-spacing: 0;
+    text-indent: 0;
+    text-transform: none;
+    font-size: .95rem;
+    line-height: 1.35;
+  }
+  .ulepszacz .nazwa { display: block; font-weight: 700; }
+  .ulepszacz .pkt { display: block; margin-top: 4px; font-size: .82rem; color: #9a4a3a; letter-spacing: .08em; }
+  .ulepszacz .stan { display: block; margin-top: 7px; font-size: .76rem; font-style: italic; color: #8a764f; }
+  .ulepszacz:hover:not([disabled]) { background: #fffaf0; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(74,58,32,.18); }
+  .ulepszacz.aktywny {
+    background: #315c40;
+    border-color: #24452f;
+    color: #f7f0dc;
+  }
+  .ulepszacz.aktywny .pkt { color: #e8c97a; }
+  .ulepszacz.aktywny .stan { color: rgba(247,240,220,.85); }
+  .bonus {
+    margin-top: 14px;
+    font-style: italic;
+    color: #315c40;
+    min-height: 1.4em;
+  }
+  @media (max-width: 520px) {
+    .ulepszacze-siatka { grid-template-columns: 1fr; }
+    .ulepszacz { padding: 11px 8px; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .film::before, .promienie, .pylek { display: none; }
+    .film::before, .promienie, .pylek, .snieg { display: none; }
   }
   @media (max-width: 460px) {
     .stopka { flex-direction: column; gap: 6px; }
@@ -417,6 +486,29 @@
       <span>Pośpiech: <b>wzbroniony</b></span>
     </p>
 
+
+    <div class="ulepszacze">
+      <h2>Ulepszacze</h2>
+      <div class="ulepszacze-siatka">
+        <button class="ulepszacz" type="button" data-pkt="20" aria-pressed="false">
+          <span class="nazwa">Herbata z miodem</span>
+          <span class="pkt">20 pkt zdrowia</span>
+          <span class="stan">kliknij, aby aktywować</span>
+        </button>
+        <button class="ulepszacz" type="button" data-pkt="30" aria-pressed="false">
+          <span class="nazwa">Ciepły koc</span>
+          <span class="pkt">30 pkt zdrowia</span>
+          <span class="stan">kliknij, aby aktywować</span>
+        </button>
+        <button class="ulepszacz" type="button" data-pkt="50" aria-pressed="false">
+          <span class="nazwa">Długi sen</span>
+          <span class="pkt">50 pkt zdrowia</span>
+          <span class="stan">kliknij, aby aktywować</span>
+        </button>
+      </div>
+      <p class="bonus" id="bonus" aria-live="polite"></p>
+    </div>
+
     <button id="odbierz" type="button">Odbierz bon</button>
     <p class="status" id="status" aria-live="polite">Bon został odebrany. Życzymy szybkiego powrotu do zdrowia.</p>
 
@@ -428,6 +520,7 @@
     </div>
   </section>
 </main>
+<div class="snieg" id="snieg" aria-hidden="true"></div>
 
 <div class="film" id="film" role="dialog" aria-label="Animacja odebrania bonu">
   <div class="pasy" aria-hidden="true"></div>
@@ -508,6 +601,48 @@
     przycisk.textContent = 'Bon odebrany';
     if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
     setTimeout(zagrajFilm, spokojnie ? 150 : 650);
+  });
+
+
+  /* snieg */
+  const snieg = document.getElementById('snieg');
+  if (!spokojnie) {
+    const znaki = ['❄', '❅', '•', '✦'];
+    for (let i = 0; i < 90; i++) {
+      const platek = document.createElement('span');
+      platek.className = 'platek';
+      platek.textContent = znaki[Math.floor(Math.random() * znaki.length)];
+      platek.style.left = Math.random() * 100 + 'vw';
+      platek.style.fontSize = (8 + Math.random() * 16) + 'px';
+      platek.style.setProperty('--dryf', (Math.random() * 140 - 70) + 'px');
+      platek.style.setProperty('--widocznosc', (0.45 + Math.random() * 0.55).toFixed(2));
+      platek.style.animationDuration = (7 + Math.random() * 8) + 's';
+      platek.style.animationDelay = (-Math.random() * 14) + 's';
+      snieg.appendChild(platek);
+    }
+  }
+
+  /* ulepszacze */
+  const bonus = document.getElementById('bonus');
+  const ulepszacze = document.querySelectorAll('.ulepszacz');
+  function odswiezBonus() {
+    let suma = 0;
+    let aktywne = 0;
+    ulepszacze.forEach((u) => {
+      if (u.classList.contains('aktywny')) { suma += Number(u.dataset.pkt); aktywne++; }
+    });
+    if (aktywne === 0) bonus.textContent = '';
+    else if (aktywne === ulepszacze.length) bonus.textContent = 'Wszystkie ulepszacze aktywne: ' + suma + ' pkt. Elfy zadowolone.';
+    else bonus.textContent = 'Aktywny bonus: ' + suma + ' pkt zdrowia.';
+  }
+  ulepszacze.forEach((u) => {
+    u.addEventListener('click', () => {
+      const wlaczony = u.classList.toggle('aktywny');
+      u.setAttribute('aria-pressed', String(wlaczony));
+      u.querySelector('.stan').textContent = wlaczony ? 'aktywny' : 'kliknij, aby aktywować';
+      if (navigator.vibrate) navigator.vibrate(25);
+      odswiezBonus();
+    });
   });
 
   zamknij.addEventListener('click', () => {
