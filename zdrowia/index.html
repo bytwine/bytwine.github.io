@@ -21,7 +21,7 @@
     -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
   }
-  .swiatelka { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .swiatelka { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: layout paint; }
   .swiatelka span {
     position: absolute;
     border-radius: 50%;
@@ -57,8 +57,8 @@
     will-change: transform;
   }
   @keyframes bonWejscie {
-    from { opacity: 0; transform: translateY(36px) scale(.975); filter: blur(6px); }
-    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    from { opacity: 0; transform: translate3d(0,36px,0) scale(.975); }
+    to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
   }
   @keyframes bonKolysanie {
     0%, 100% { transform: translateY(0); }
@@ -74,8 +74,8 @@
   .bon > *:nth-child(7) { animation-delay: 1.13s; }
   .bon > *:nth-child(8) { animation-delay: 1.3s; }
   @keyframes elementWejscie {
-    from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
-    to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    from { opacity: 0; transform: translate3d(0,18px,0); }
+    to { opacity: 1; transform: translate3d(0,0,0); }
   }
   .numer {
     display: inline-block;
@@ -209,7 +209,7 @@
   }
 
   /* ---------- snieg ---------- */
-  .snieg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .snieg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: layout paint; }
   .platek {
     position: absolute;
     top: -4vh;
@@ -257,6 +257,8 @@
   .film.scena2 .promienie { opacity: 1; animation: obracaj 60s linear infinite; transition: opacity 1.8s ease; }
   @keyframes obracaj { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
   .plansza {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
     position: absolute;
     inset: 0;
     z-index: 2;
@@ -297,13 +299,13 @@
   .film.scena5 .p5 { animation: plansza 2.9s cubic-bezier(.3,.7,.3,1) both; }
   .film.scena6 .p6 { animation: finalIn 1.2s cubic-bezier(.16,.84,.3,1) both; pointer-events: auto; }
   @keyframes plansza {
-    0% { opacity: 0; transform: translateY(34px) scale(.965); filter: blur(8px); }
-    20%, 80% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    100% { opacity: 0; transform: translateY(-26px) scale(1.025); filter: blur(7px); }
+    0% { opacity: 0; transform: translate3d(0,34px,0) scale(.965); }
+    20%, 80% { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+    100% { opacity: 0; transform: translate3d(0,-26px,0) scale(1.025); }
   }
   @keyframes finalIn {
-    from { opacity: 0; transform: translateY(30px) scale(.97); filter: blur(7px); }
-    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    from { opacity: 0; transform: translate3d(0,30px,0) scale(.97); }
+    to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
   }
   .plus100 {
     margin-top: 14px;
@@ -334,7 +336,7 @@
     gap: clamp(10px, 4vw, 30px);
     margin-top: 32px;
   }
-  .elf { width: clamp(58px, 15vw, 92px); height: auto; animation: elfPodskok .68s ease-in-out infinite alternate; }
+  .elf { width: clamp(58px, 15vw, 92px); height: auto; will-change: transform; animation: elfPodskok .68s ease-in-out infinite alternate; }
   .elf:nth-child(2) { animation-delay: .18s; }
   .elf:nth-child(3) { animation-delay: .36s; }
   .elf:nth-child(4) { animation-delay: .1s; }
@@ -365,6 +367,8 @@
     margin: 26px auto 0;
   }
   .koperta {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
     position: absolute;
     left: 4%;
     bottom: 12%;
@@ -372,7 +376,7 @@
     height: clamp(128px, 30vw, 168px);
     z-index: 3;
   }
-  .film.scena6 .koperta { animation: kopertaLeci 1.7s cubic-bezier(.45,.05,.3,1) 2.55s both; }
+  .film.scena6 .koperta { animation: kopertaLeci 1.7s cubic-bezier(.45,.05,.3,1) 3.7s both; }
   @keyframes kopertaLeci {
     0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
     55% { transform: translate(calc(var(--lot) * .62), -74px) rotate(7deg) scale(.72); opacity: 1; }
@@ -457,6 +461,25 @@
     from { transform: translate(-50%,-50%) scale(0) rotate(-30deg); }
     to { transform: translate(-50%,-50%) scale(1) rotate(0deg); }
   }
+
+  .podpis-koperty {
+    position: absolute;
+    left: 9%;
+    bottom: 9%;
+    z-index: 5;
+    font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive;
+    font-size: clamp(.95rem, 3.6vw, 1.2rem);
+    font-weight: 700;
+    color: #6b4423;
+    transform: rotate(-4deg);
+    clip-path: inset(0 100% 0 0);
+    white-space: nowrap;
+  }
+  .film.scena6 .podpis-koperty { animation: naskrobane 1s steps(18) 2.55s both; }
+  @keyframes naskrobane {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
   .skrzynka {
     position: absolute;
     right: 1%;
@@ -465,7 +488,7 @@
     z-index: 2;
     filter: drop-shadow(0 22px 30px rgba(0,0,0,.45));
   }
-  .film.scena6 .skrzynka { animation: skrzynkaReaguje .8s cubic-bezier(.2,1.4,.3,1) 4.05s both; }
+  .film.scena6 .skrzynka { animation: skrzynkaReaguje .8s cubic-bezier(.2,1.4,.3,1) 5.2s both; }
   @keyframes skrzynkaReaguje {
     0% { transform: translateY(0) rotate(0deg); }
     35% { transform: translateY(-9px) rotate(-2deg); }
@@ -479,7 +502,7 @@
     letter-spacing: -.02em;
     opacity: 0;
   }
-  .film.scena6 .wyslano { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 4.35s both; }
+  .film.scena6 .wyslano { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 5.5s both; }
   .zamknij {
     margin-top: 26px;
     background: rgba(247,238,218,.1);
@@ -488,7 +511,7 @@
     box-shadow: none;
     opacity: 0;
   }
-  .film.scena6 .zamknij { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 4.85s both; }
+  .film.scena6 .zamknij { animation: elementWejscie .9s cubic-bezier(.16,.84,.3,1) 6s both; }
   .zamknij:hover:not([disabled]) { background: rgba(240,196,140,.18); box-shadow: none; }
   @media (max-width: 460px) {
     .stopka { flex-direction: column; gap: 6px; }
@@ -499,7 +522,7 @@
     .promienie, .pylek, .snieg, .swiatelka { display: none; }
     .bon, .elf, .elf .czapka { animation: none; }
     .film.scena6 .koperta, .film.scena6 .list, .film.scena6 .klapka,
-    .film.scena6 .pieczec-woskowa, .film.scena6 .wyslano, .film.scena6 .zamknij { animation-duration: .01ms; animation-delay: 0s; }
+    .film.scena6 .pieczec-woskowa, .film.scena6 .podpis-koperty, .film.scena6 .wyslano, .film.scena6 .zamknij { animation-duration: .01ms; animation-delay: 0s; }
   }
 </style>
 </head>
@@ -576,6 +599,7 @@
         <div class="koperta-przod"></div>
         <div class="klapka"></div>
         <div class="pieczec-woskowa">❦</div>
+        <div class="podpis-koperty">trzeba naskrobać ✎</div>
       </div>
       <svg class="skrzynka" viewBox="0 0 180 220" aria-hidden="true">
         <rect x="82" y="118" width="16" height="96" rx="7" fill="#5a4632"/>
