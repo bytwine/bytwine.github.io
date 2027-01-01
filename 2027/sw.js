@@ -1,4 +1,4 @@
-const CACHE = '2027-v2';
+const CACHE = '2027-v3';
 const PLIKI = ['/2027/', '/2027/index.html', '/2027/manifest.webmanifest', '/2027/icon-192.png', '/2027/icon-512.png'];
 
 self.addEventListener('install', (event) => {

@@ -123,12 +123,12 @@
         <div class="buzka" id="buzka" aria-hidden="true">😐</div>
         <div>
           <div class="wynik"><span id="wynik">0</span><small>/100</small></div>
-          <div class="stan" id="stan">Witalność ogólna z całej ścieżki, nie tylko z dziś.</div>
+          <div class="stan" id="stan">Witalność tygodniowa z ostatnich 7 dni.</div>
           <div class="podpis" id="wynikDzis"></div>
         </div>
       </div>
       <canvas id="wykres" aria-label="Wykres witalności z ostatnich dni"></canvas>
-      <p class="podpis">Wykres pokazuje ostatnie 14 dni, a duża ocena to witalność ogólna z całej historii, z większą wagą ostatnich dni.</p>
+      <p class="podpis">Wykres pokazuje ostatnie 14 dni, a duża ocena to witalność tygodniowa z ostatnich 7 dni, z większą wagą najnowszych.</p>
     </section>
 
     <section class="sekcja">
@@ -231,9 +231,10 @@ function wynikDnia(dzien) {
 function wynikOgolny() {
   const dni = [...stan.historia].reverse().map((w) => w.wynik ?? wynikDnia(w));
   dni.push(wynikDnia(stan.dzien));
+  const tydzien = dni.slice(-7);
   let suma = 0, wagi = 0;
-  dni.forEach((wynik, i) => {
-    const waga = 1 + i / Math.max(dni.length, 1);
+  tydzien.forEach((wynik, i) => {
+    const waga = 1 + i / Math.max(tydzien.length, 1);
     suma += wynik * waga; wagi += waga;
   });
   return Math.round(suma / wagi);
@@ -286,7 +287,7 @@ function render() {
   const [buzka, opis] = buzkaDla(wynik);
   $('wynik').textContent = wynik;
   $('buzka').textContent = buzka;
-  $('stan').textContent = `Witalność ogólna · ${opis}`;
+  $('stan').textContent = `Witalność tygodniowa · ${opis}`;
   $('wynikDzis').textContent = `Dziś: ${wynikDnia(stan.dzien)}/100`;
   $('dataDzis').textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -375,7 +376,7 @@ $('refleksja').addEventListener('input', () => {
   const wynik = wynikOgolny();
   $('wynik').textContent = wynik;
   const [buzka, opis] = buzkaDla(wynik);
-  $('buzka').textContent = buzka; $('stan').textContent = `Witalność ogólna · ${opis}`;
+  $('buzka').textContent = buzka; $('stan').textContent = `Witalność tygodniowa · ${opis}`;
   $('wynikDzis').textContent = `Dziś: ${wynikDnia(stan.dzien)}/100`;
   rysujWykres();
 });
