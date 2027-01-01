@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2027</title>
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="/2027/manifest.webmanifest">
+<link rel="icon" href="/2027/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/2027/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="2027">
 <style>
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -108,7 +115,7 @@
         <h1>2027</h1>
         <div class="data" id="dataDzis"></div>
       </div>
-      <button id="wyloguj" type="button">Wyloguj</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="instaluj" type="button" class="ukryte">Zainstaluj apkę</button><button id="wyloguj" type="button">Wyloguj</button></div>
     </header>
 
     <section class="sekcja" aria-label="Witalność">
@@ -415,6 +422,23 @@ async function odswiezSesje() {
 supabase.auth.onAuthStateChange(() => odswiezSesje());
 window.addEventListener('resize', () => { if (stan) rysujWykres(); });
 odswiezSesje();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/2027/sw.js', { scope: '/2027/' }).catch(() => {}));
+}
+let zdarzenieInstalacji = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  zdarzenieInstalacji = e;
+  $('instaluj').classList.remove('ukryte');
+});
+$('instaluj').addEventListener('click', async () => {
+  if (!zdarzenieInstalacji) return;
+  zdarzenieInstalacji.prompt();
+  await zdarzenieInstalacji.userChoice;
+  zdarzenieInstalacji = null;
+  $('instaluj').classList.add('ukryte');
+});
 </script>
 </body>
 </html>
