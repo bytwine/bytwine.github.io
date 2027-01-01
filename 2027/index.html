@@ -123,11 +123,12 @@
         <div class="buzka" id="buzka" aria-hidden="true">😐</div>
         <div>
           <div class="wynik"><span id="wynik">0</span><small>/100</small></div>
-          <div class="stan" id="stan">Zacznij dzień od jednej dobrej rzeczy.</div>
+          <div class="stan" id="stan">Witalność ogólna z całej ścieżki, nie tylko z dziś.</div>
+          <div class="podpis" id="wynikDzis"></div>
         </div>
       </div>
       <canvas id="wykres" aria-label="Wykres witalności z ostatnich dni"></canvas>
-      <p class="podpis">Wykres pokazuje ostatnie 14 dni. Dzisiejszy punkt rośnie w miarę odhaczania, posiłków i notatek.</p>
+      <p class="podpis">Wykres pokazuje ostatnie 14 dni, a duża ocena to witalność ogólna z całej historii, z większą wagą ostatnich dni.</p>
     </section>
 
     <section class="sekcja">
@@ -227,6 +228,16 @@ function wynikDnia(dzien) {
   if (dzien.refleksja && dzien.refleksja.trim().length >= 10) wynik += 4;
   return Math.max(0, Math.min(100, wynik));
 }
+function wynikOgolny() {
+  const dni = [...stan.historia].reverse().map((w) => w.wynik ?? wynikDnia(w));
+  dni.push(wynikDnia(stan.dzien));
+  let suma = 0, wagi = 0;
+  dni.forEach((wynik, i) => {
+    const waga = 1 + i / Math.max(dni.length, 1);
+    suma += wynik * waga; wagi += waga;
+  });
+  return Math.round(suma / wagi);
+}
 function buzkaDla(wynik) {
   if (wynik >= 85) return ['😄', 'Bardzo mocny dzień. Tak wygląda glow up.'];
   if (wynik >= 65) return ['🙂', 'Git dzień. Idziesz w dobrą stronę.'];
@@ -271,11 +282,12 @@ function rysujWykres() {
 
 function render() {
   if (!stan) return;
-  const wynik = wynikDnia(stan.dzien);
+  const wynik = wynikOgolny();
   const [buzka, opis] = buzkaDla(wynik);
   $('wynik').textContent = wynik;
   $('buzka').textContent = buzka;
-  $('stan').textContent = opis;
+  $('stan').textContent = `Witalność ogólna · ${opis}`;
+  $('wynikDzis').textContent = `Dziś: ${wynikDnia(stan.dzien)}/100`;
   $('dataDzis').textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   $('rutyna').innerHTML = RUTYNA.map(([id, nazwa, opisRutyny]) => `
@@ -360,10 +372,11 @@ $('formularzPosilku').addEventListener('submit', (e) => {
 });
 $('refleksja').addEventListener('input', () => {
   stan.dzien.refleksja = $('refleksja').value; zapisz();
-  const wynik = wynikDnia(stan.dzien);
+  const wynik = wynikOgolny();
   $('wynik').textContent = wynik;
   const [buzka, opis] = buzkaDla(wynik);
-  $('buzka').textContent = buzka; $('stan').textContent = opis;
+  $('buzka').textContent = buzka; $('stan').textContent = `Witalność ogólna · ${opis}`;
+  $('wynikDzis').textContent = `Dziś: ${wynikDnia(stan.dzien)}/100`;
   rysujWykres();
 });
 
