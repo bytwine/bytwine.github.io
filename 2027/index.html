@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027</title>
+<meta name="theme-color" content="#000000">
+<style>
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: #000;
+    color: #f2f2f2;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { width: min(760px, 100%); margin: 0 auto; padding: 28px 18px 120px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+  h1 { margin: 0; font-size: clamp(3.4rem, 14vw, 5.5rem); line-height: .95; letter-spacing: -.06em; font-weight: 850; }
+  .data { margin-top: 8px; color: #8a8a8a; font-size: .95rem; }
+  button {
+    font: inherit; border: 1px solid #2c2c2c; background: #111; color: #f2f2f2;
+    border-radius: 999px; padding: 11px 18px; font-weight: 700; cursor: pointer;
+  }
+  button:active { transform: scale(.98); }
+  button[disabled] { opacity: .45; cursor: default; }
+  .glowny { background: #f2f2f2; color: #000; border-color: #f2f2f2; }
+  .sekcja { border-top: 1px solid #222; padding: 24px 0; }
+  h2 { margin: 0 0 16px; font-size: 1.05rem; letter-spacing: -.01em; }
+  .podpis { color: #8a8a8a; font-size: .9rem; line-height: 1.5; }
+  .witalnosc { display: flex; align-items: center; gap: 22px; }
+  .buzka { font-size: clamp(4rem, 18vw, 6rem); line-height: 1; }
+  .wynik { font-size: clamp(3rem, 13vw, 4.6rem); font-weight: 850; letter-spacing: -.05em; line-height: 1; }
+  .wynik small { font-size: 1rem; color: #8a8a8a; letter-spacing: 0; }
+  .stan { margin-top: 6px; color: #bdbdbd; font-weight: 650; }
+  #wykres { width: 100%; height: 170px; display: block; margin-top: 18px; }
+  .lista { display: grid; gap: 10px; }
+  .pozycja {
+    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+    border-radius: 18px; padding: 16px; background: #0a0a0a;
+  }
+  .pozycja .kolo {
+    width: 26px; height: 26px; flex: 0 0 auto; border: 2px solid #444; border-radius: 50%;
+    display: grid; place-items: center; font-size: .85rem; color: #000;
+  }
+  .pozycja.zrobione { color: #9a9a9a; }
+  .pozycja.zrobione .nazwa { text-decoration: line-through; }
+  .pozycja.zrobione .kolo { background: #f2f2f2; border-color: #f2f2f2; }
+  .pozycja .opis { display: block; margin-top: 2px; color: #777; font-size: .85rem; font-weight: 500; }
+  form { display: flex; gap: 10px; }
+  input, textarea {
+    width: 100%; font: inherit; color: #f2f2f2; background: #0a0a0a;
+    border: 1px solid #2c2c2c; border-radius: 16px; padding: 14px 16px; outline: none;
+  }
+  input:focus, textarea:focus { border-color: #666; }
+  textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+  .wpis { border: 1px solid #222; border-radius: 18px; padding: 16px; background: #070707; }
+  .wpis .czas { color: #777; font-size: .8rem; margin-bottom: 6px; }
+  .wpis p { margin: 0; line-height: 1.55; white-space: pre-wrap; }
+  .ocena { margin-top: 12px; padding-top: 12px; border-top: 1px solid #222; color: #d8d8d8; line-height: 1.55; white-space: pre-wrap; }
+  .akcje { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .akcje button { padding: 8px 14px; font-size: .9rem; }
+  .pusto { color: #666; }
+  .podsumowanie { width: 100%; padding: 18px; font-size: 1.05rem; margin-top: 6px; }
+  .status { min-height: 1.4em; margin-top: 12px; color: #9a9a9a; font-size: .92rem; line-height: 1.5; }
+  .ukryte { display: none !important; }
+  .logowanie { max-width: 420px; margin: 12vh auto 0; }
+  .logowanie form { display: grid; }
+  .logowanie .rzad { display: flex; gap: 10px; }
+  .logowanie .rzad button { flex: 1; }
+  details { border-top: 1px solid #222; padding: 20px 0; }
+  summary { cursor: pointer; font-weight: 750; }
+  details .srodek { display: grid; gap: 12px; margin-top: 16px; }
+  label { display: grid; gap: 8px; color: #bdbdbd; font-size: .92rem; font-weight: 650; }
+  .historia-wpis { border-left: 2px solid #333; padding: 2px 0 2px 16px; }
+  .historia-wpis h3 { margin: 0 0 8px; font-size: 1rem; }
+  .historia-wpis p { margin: 0; color: #cfcfcf; line-height: 1.6; white-space: pre-wrap; }
+  @media (max-width: 560px) {
+    main { padding-inline: 16px; }
+    form { flex-direction: column; }
+    form button { width: 100%; }
+    .witalnosc { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section id="ekranLogowania" class="logowanie ukryte">
+    <h1>2027</h1>
+    <p class="data">Twoja ścieżka. Zaloguj się tym samym kontem co na twinelabs.me.</p>
+    <div class="sekcja">
+      <form id="formularzLogowania">
+        <input id="email" type="email" autocomplete="email" placeholder="Email" required>
+        <input id="haslo" type="password" autocomplete="current-password" placeholder="Hasło" required>
+        <div class="rzad">
+          <button class="glowny" type="submit">Zaloguj</button>
+          <button id="rejestracja" type="button">Załóż konto</button>
+        </div>
+      </form>
+      <p class="status" id="statusLogowania"></p>
+    </div>
+  </section>
+
+  <section id="apka" class="ukryte">
+    <header>
+      <div>
+        <h1>2027</h1>
+        <div class="data" id="dataDzis"></div>
+      </div>
+      <button id="wyloguj" type="button">Wyloguj</button>
+    </header>
+
+    <section class="sekcja" aria-label="Witalność">
+      <div class="witalnosc">
+        <div class="buzka" id="buzka" aria-hidden="true">😐</div>
+        <div>
+          <div class="wynik"><span id="wynik">0</span><small>/100</small></div>
+          <div class="stan" id="stan">Zacznij dzień od jednej dobrej rzeczy.</div>
+        </div>
+      </div>
+      <canvas id="wykres" aria-label="Wykres witalności z ostatnich dni"></canvas>
+      <p class="podpis">Wykres pokazuje ostatnie 14 dni. Dzisiejszy punkt rośnie w miarę odhaczania, posiłków i notatek.</p>
+    </section>
+
+    <section class="sekcja">
+      <h2>Dziś odhaczasz</h2>
+      <div class="lista" id="rutyna"></div>
+    </section>
+
+    <section class="sekcja">
+      <h2>Notatki z dnia</h2>
+      <form id="formularzNotatki">
+        <input id="trescNotatki" placeholder="Co robisz? Np. spacer, nauka, porządek na biurku" autocomplete="off">
+        <button class="glowny" type="submit">Dodaj</button>
+      </form>
+      <div class="lista" id="notatki" style="margin-top:14px"></div>
+    </section>
+
+    <section class="sekcja">
+      <h2>Posiłki</h2>
+      <form id="formularzPosilku">
+        <input id="trescPosilku" placeholder="Co zjadłeś? Np. jajecznica z 3 jajek i chleb" autocomplete="off">
+        <button class="glowny" type="submit">Dodaj posiłek</button>
+      </form>
+      <div class="lista" id="posilki" style="margin-top:14px"></div>
+    </section>
+
+    <section class="sekcja">
+      <h2>Wieczór</h2>
+      <p class="podpis">O 20:00 klikasz podsumowanie. Trener Gemini czyta całą listę: rutynę, notatki, posiłki i trening, potem daje jeden wpis na koniec dnia. Po zapisaniu dzień czyści się na jutro, a wpis zostaje w historii.</p>
+      <textarea id="refleksja" placeholder="Lekkie podsumowanie od Ciebie: jak poszedł trening i cały dzień?"></textarea>
+      <button class="glowny podsumowanie" id="podsumuj" type="button">Podsumuj dzień</button>
+      <p class="status" id="statusPodsumowania"></p>
+    </section>
+
+    <section class="sekcja">
+      <h2>Historia wpisów</h2>
+      <div class="lista" id="historia"></div>
+    </section>
+
+    <details>
+      <summary>Ustawienia trenera Gemini</summary>
+      <div class="srodek">
+        <label>Klucz API Gemini
+          <input id="kluczGemini" type="password" placeholder="Wklej klucz API" autocomplete="off">
+        </label>
+        <label>Model
+          <input id="modelGemini" value="gemini-2.5-flash" autocomplete="off">
+        </label>
+        <button id="zapiszUstawienia" type="button">Zapisz ustawienia</button>
+        <p class="podpis">Klucz zapisuje się tylko w tej przeglądarce na tym urządzeniu. Nie ma go w kodzie strony.</p>
+        <p class="status" id="statusUstawien"></p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://cnilohatpvrlbadrozoy.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_p1DO8NKBnRE--G4F0hsrAQ_vUwWwS_F';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const RUTYNA = [
+  ['rozciaganie', 'Lekkie rozciąganie poranne', 'Kilka minut, bez spiny', 12],
+  ['trening', 'Trening wieczorny', 'Główny punkt dnia', 24],
+  ['woda', 'Woda ogarnięta', 'Piłeś normalnie przez dzień', 8],
+  ['spacer', 'Spacer / świeże powietrze', 'Wyjść z pokoju i przewietrzyć głowę', 10],
+  ['sen', 'Sen poprzedniej nocy git', 'Wyspany, a nie zombie', 10],
+  ['prysznic', 'Prysznic i ogarnięcie się', 'Czysty start albo czysty koniec dnia', 6],
+  ['porzadek', 'Porządek wokół siebie', 'Biurko, pokój albo telefon', 8],
+  ['bezScrolla', 'Bez scrollowania przed snem', 'Telefon odkładasz wcześniej', 10],
+  ['nauka', 'Coś rozwijającego', 'Nauka, projekt albo Duolingo', 12]
+];
+
+const $ = (id) => document.getElementById(id);
+let uzytkownik = null;
+let stan = null;
+
+function dzis() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function pustyDzien() {
+  return { data: dzis(), rutyna: {}, notatki: [], posilki: [], refleksja: '' };
+}
+function kluczDanych() { return `2027:${uzytkownik.id}`; }
+function wczytaj() {
+  try {
+    const zapis = JSON.parse(localStorage.getItem(kluczDanych()) || 'null');
+    if (zapis && zapis.dzien && Array.isArray(zapis.historia)) {
+      stan = zapis;
+      if (stan.dzien.data !== dzis()) {
+        // Nowy dzień zaczyna czysty; niedomknięty dzień zostaje jako wpis bez oceny trenera.
+        if (stan.dzien.notatki.length || stan.dzien.posilki.length || Object.values(stan.dzien.rutyna).some(Boolean)) {
+          stan.historia.unshift({ ...stan.dzien, wynik: wynikDnia(stan.dzien), wpis: 'Dzień niedomknięty podsumowaniem.', zamknieto: new Date().toISOString() });
+        }
+        stan.dzien = pustyDzien();
+      }
+      return;
+    }
+  } catch {}
+  stan = { dzien: pustyDzien(), historia: [] };
+}
+function zapisz() { localStorage.setItem(kluczDanych(), JSON.stringify(stan)); }
+
+function wynikDnia(dzien) {
+  let wynik = 0;
+  for (const [id, , , punkty] of RUTYNA) if (dzien.rutyna[id]) wynik += punkty;
+  wynik += Math.min(dzien.posilki.length, 4) * 3;
+  wynik += Math.min(dzien.notatki.length, 4) * 2;
+  if (dzien.refleksja && dzien.refleksja.trim().length >= 10) wynik += 4;
+  return Math.max(0, Math.min(100, wynik));
+}
+function buzkaDla(wynik) {
+  if (wynik >= 85) return ['😄', 'Bardzo mocny dzień. Tak wygląda glow up.'];
+  if (wynik >= 65) return ['🙂', 'Git dzień. Idziesz w dobrą stronę.'];
+  if (wynik >= 45) return ['😐', 'Średnio, ale dalej w grze.'];
+  if (wynik >= 25) return ['🙁', 'Słabszy dzień. Jedna rzecz może go jeszcze uratować.'];
+  return ['😞', 'Zacznij od jednej dobrej rzeczy.'];
+}
+function uciekaj(tekst) {
+  return String(tekst).replace(/[&<>"']/g, (z) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[z]));
+}
+
+function rysujWykres() {
+  const canvas = $('wykres');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const szer = canvas.clientWidth, wys = canvas.clientHeight;
+  canvas.width = szer * dpr; canvas.height = wys * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, szer, wys);
+  const punkty = [...stan.historia].reverse().slice(-13).map((w) => ({ data: w.data, wynik: w.wynik ?? wynikDnia(w) }));
+  punkty.push({ data: stan.dzien.data, wynik: wynikDnia(stan.dzien) });
+  const pad = { l: 34, r: 14, t: 14, b: 28 };
+  const x = (i) => pad.l + (punkty.length === 1 ? (szer-pad.l-pad.r)/2 : i * (szer-pad.l-pad.r)/(punkty.length-1));
+  const y = (v) => pad.t + (100-v) * (wys-pad.t-pad.b)/100;
+  ctx.strokeStyle = '#262626'; ctx.fillStyle = '#777'; ctx.font = '11px system-ui';
+  for (const v of [0, 50, 100]) {
+    ctx.beginPath(); ctx.moveTo(pad.l, y(v)); ctx.lineTo(szer-pad.r, y(v)); ctx.stroke();
+    ctx.fillText(String(v), 6, y(v)+4);
+  }
+  ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath();
+  punkty.forEach((p, i) => i === 0 ? ctx.moveTo(x(i), y(p.wynik)) : ctx.lineTo(x(i), y(p.wynik)));
+  ctx.stroke();
+  punkty.forEach((p, i) => {
+    ctx.fillStyle = i === punkty.length-1 ? '#fff' : '#888';
+    ctx.beginPath(); ctx.arc(x(i), y(p.wynik), i === punkty.length-1 ? 5 : 3.5, 0, Math.PI*2); ctx.fill();
+    if (i === 0 || i === punkty.length-1 || punkty.length <= 7) {
+      ctx.fillStyle = '#777';
+      ctx.fillText(p.data.slice(5), x(i)-14, wys-8);
+    }
+  });
+}
+
+function render() {
+  if (!stan) return;
+  const wynik = wynikDnia(stan.dzien);
+  const [buzka, opis] = buzkaDla(wynik);
+  $('wynik').textContent = wynik;
+  $('buzka').textContent = buzka;
+  $('stan').textContent = opis;
+  $('dataDzis').textContent = new Date().toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  $('rutyna').innerHTML = RUTYNA.map(([id, nazwa, opisRutyny]) => `
+    <button type="button" class="pozycja ${stan.dzien.rutyna[id] ? 'zrobione' : ''}" data-rutyna="${id}" aria-pressed="${!!stan.dzien.rutyna[id]}">
+      <span class="kolo">${stan.dzien.rutyna[id] ? '✓' : ''}</span>
+      <span><span class="nazwa">${nazwa}</span><span class="opis">${opisRutyny}</span></span>
+    </button>`).join('');
+  document.querySelectorAll('[data-rutyna]').forEach((el) => el.addEventListener('click', () => {
+    const id = el.dataset.rutyna;
+    stan.dzien.rutyna[id] = !stan.dzien.rutyna[id];
+    zapisz(); render();
+  }));
+
+  $('notatki').innerHTML = stan.dzien.notatki.length ? stan.dzien.notatki.map((n, i) => `
+    <article class="wpis"><div class="czas">${uciekaj(n.czas)}</div><p>${uciekaj(n.tresc)}</p>
+    <div class="akcje"><button type="button" data-usun-notatke="${i}">Usuń</button></div></article>`).join('')
+    : '<p class="pusto">Jeszcze nic. Wpisuj w ciągu dnia, co robisz.</p>';
+  document.querySelectorAll('[data-usun-notatke]').forEach((el) => el.addEventListener('click', () => {
+    stan.dzien.notatki.splice(Number(el.dataset.usunNotatke), 1); zapisz(); render();
+  }));
+
+  $('posilki').innerHTML = stan.dzien.posilki.length ? stan.dzien.posilki.map((p, i) => `
+    <article class="wpis"><div class="czas">${uciekaj(p.czas)}</div><p>${uciekaj(p.tresc)}</p>
+    ${p.ocena ? `<div class="ocena"><strong>Trener:</strong> ${uciekaj(p.ocena)}</div>` : ''}
+    <div class="akcje">
+      <button type="button" data-ocen-posilek="${i}">${p.ocena ? 'Oceń jeszcze raz' : 'Zapytaj trenera'}</button>
+      <button type="button" data-usun-posilek="${i}">Usuń</button>
+    </div></article>`).join('')
+    : '<p class="pusto">Dodaj każdy posiłek, który zjadłeś.</p>';
+  document.querySelectorAll('[data-usun-posilek]').forEach((el) => el.addEventListener('click', () => {
+    stan.dzien.posilki.splice(Number(el.dataset.usunPosilek), 1); zapisz(); render();
+  }));
+  document.querySelectorAll('[data-ocen-posilek]').forEach((el) => el.addEventListener('click', () => ocenPosilek(Number(el.dataset.ocenPosilek), el)));
+
+  if (document.activeElement !== $('refleksja')) $('refleksja').value = stan.dzien.refleksja || '';
+
+  $('historia').innerHTML = stan.historia.length ? stan.historia.map((w) => `
+    <article class="historia-wpis">
+      <h3>${uciekaj(w.data)} · ${buzkaDla(w.wynik ?? 0)[0]} ${w.wynik ?? 0}/100</h3>
+      <p>${uciekaj(w.wpis || '')}</p>
+    </article>`).join('')
+    : '<p class="pusto">Pierwszy wpis pojawi się po wieczornym podsumowaniu.</p>';
+
+  rysujWykres();
+}
+
+function ustawienia() {
+  return {
+    klucz: localStorage.getItem('2027:gemini-key') || '',
+    model: localStorage.getItem('2027:gemini-model') || 'gemini-2.5-flash'
+  };
+}
+async function zapytajGemini(prompt) {
+  const { klucz, model } = ustawienia();
+  if (!klucz) throw new Error('Najpierw wklej klucz API Gemini w ustawieniach na dole strony.');
+  const odpowiedz = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': klucz },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: 'Jesteś osobistym trenerem Kuby w aplikacji 2027. Mów po polsku, prosto i luźno, jak ziomek, bez korpo gadania, bez motywacyjnych cytatów i bez wykładów. Bądź konkretny i szczery, ale wspierający. Nie diagnozuj chorób i nie udawaj lekarza. Oceniaj nawyki, jedzenie i trening w kontekście glow upu oraz lepszej rutyny.' }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.7, maxOutputTokens: 900 }
+    })
+  });
+  const dane = await odpowiedz.json().catch(() => ({}));
+  if (!odpowiedz.ok) throw new Error(dane?.error?.message || `Gemini zwróciło błąd ${odpowiedz.status}.`);
+  const tekst = dane?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
+  if (!tekst) throw new Error('Gemini nie zwróciło tekstu. Spróbuj jeszcze raz.');
+  return tekst;
+}
+
+async function ocenPosilek(indeks, przycisk) {
+  const posilek = stan.dzien.posilki[indeks];
+  if (!posilek) return;
+  przycisk.disabled = true; przycisk.textContent = 'Trener myśli...';
+  try {
+    const inne = stan.dzien.posilki.filter((_, i) => i !== indeks).map((p) => p.tresc).join('; ') || 'brak innych posiłków';
+    posilek.ocena = await zapytajGemini(`Oceń ten posiłek: "${posilek.tresc}". Inne posiłki dziś: ${inne}. Odpowiedz krótko: czy git, co jest mocne, co poprawić następnym razem. Maksymalnie 5 zdań.`);
+    zapisz(); render();
+  } catch (blad) {
+    przycisk.disabled = false; przycisk.textContent = 'Zapytaj trenera';
+    $('statusPodsumowania').textContent = blad.message;
+  }
+}
+
+$('formularzNotatki').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const tresc = $('trescNotatki').value.trim();
+  if (!tresc) return;
+  stan.dzien.notatki.push({ tresc, czas: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) });
+  $('trescNotatki').value = ''; zapisz(); render();
+});
+$('formularzPosilku').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const tresc = $('trescPosilku').value.trim();
+  if (!tresc) return;
+  stan.dzien.posilki.push({ tresc, czas: new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }), ocena: '' });
+  $('trescPosilku').value = ''; zapisz(); render();
+});
+$('refleksja').addEventListener('input', () => {
+  stan.dzien.refleksja = $('refleksja').value; zapisz();
+  const wynik = wynikDnia(stan.dzien);
+  $('wynik').textContent = wynik;
+  const [buzka, opis] = buzkaDla(wynik);
+  $('buzka').textContent = buzka; $('stan').textContent = opis;
+  rysujWykres();
+});
+
+$('podsumuj').addEventListener('click', async () => {
+  const przycisk = $('podsumuj');
+  przycisk.disabled = true; przycisk.textContent = 'Trener podsumowuje dzień...';
+  $('statusPodsumowania').textContent = '';
+  try {
+    const zrobione = RUTYNA.filter(([id]) => stan.dzien.rutyna[id]).map(([, nazwa]) => nazwa);
+    const niezrobione = RUTYNA.filter(([id]) => !stan.dzien.rutyna[id]).map(([, nazwa]) => nazwa);
+    const wynik = wynikDnia(stan.dzien);
+    const wpis = await zapytajGemini(`Podsumuj dzień Kuby i napisz jeden końcowy wpis do historii aplikacji 2027.
+Data: ${stan.dzien.data}
+Ocena witalności: ${wynik}/100
+Zrobione z rutyny: ${zrobione.join(', ') || 'nic'}
+Niezrobione z rutyny: ${niezrobione.join(', ') || 'nic'}
+Notatki z dnia: ${stan.dzien.notatki.map((n) => `${n.czas} ${n.tresc}`).join(' | ') || 'brak'}
+Posiłki: ${stan.dzien.posilki.map((p) => p.tresc).join(' | ') || 'brak wpisanych posiłków'}
+Refleksja Kuby o treningu i dniu: ${stan.dzien.refleksja || 'brak'}
+Napisz po polsku, luźno i konkretnie. Struktura: krótka ocena dnia, co było git, co kulało, jedna rzecz na jutro. Maksymalnie 180 słów. Nie pisz nagłówków w stylu raportu.`);
+    stan.historia.unshift({ ...stan.dzien, wynik, wpis, zamknieto: new Date().toISOString() });
+    stan.dzien = pustyDzien();
+    zapisz(); render();
+    $('statusPodsumowania').textContent = 'Dzień domknięty. Wpis jest w historii, a lista jest czysta na jutro.';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (blad) {
+    $('statusPodsumowania').textContent = blad.message;
+  } finally {
+    przycisk.disabled = false; przycisk.textContent = 'Podsumuj dzień';
+  }
+});
+
+$('zapiszUstawienia').addEventListener('click', () => {
+  localStorage.setItem('2027:gemini-key', $('kluczGemini').value.trim());
+  localStorage.setItem('2027:gemini-model', $('modelGemini').value.trim() || 'gemini-2.5-flash');
+  $('statusUstawien').textContent = 'Zapisane na tym urządzeniu.';
+});
+
+$('formularzLogowania').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('statusLogowania').textContent = 'Loguję...';
+  const { error } = await supabase.auth.signInWithPassword({ email: $('email').value.trim(), password: $('haslo').value });
+  $('statusLogowania').textContent = error ? 'Nie udało się zalogować. Sprawdź email i hasło.' : '';
+});
+$('rejestracja').addEventListener('click', async () => {
+  $('statusLogowania').textContent = 'Zakładam konto...';
+  const { error } = await supabase.auth.signUp({ email: $('email').value.trim(), password: $('haslo').value });
+  $('statusLogowania').textContent = error ? 'Nie udało się założyć konta. Może już istnieje, spróbuj się zalogować.' : 'Konto założone. Jeśli Supabase wymaga potwierdzenia, kliknij link w mailu i zaloguj się.';
+});
+$('wyloguj').addEventListener('click', async () => { await supabase.auth.signOut(); });
+
+async function odswiezSesje() {
+  const { data } = await supabase.auth.getSession();
+  uzytkownik = data.session?.user || null;
+  $('ekranLogowania').classList.toggle('ukryte', !!uzytkownik);
+  $('apka').classList.toggle('ukryte', !uzytkownik);
+  if (uzytkownik) {
+    wczytaj();
+    const { klucz, model } = ustawienia();
+    $('kluczGemini').value = klucz;
+    $('modelGemini').value = model;
+    render();
+  }
+}
+supabase.auth.onAuthStateChange(() => odswiezSesje());
+window.addEventListener('resize', () => { if (stan) rysujWykres(); });
+odswiezSesje();
+</script>
+</body>
+</html>
