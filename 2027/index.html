@@ -159,20 +159,6 @@
       <div class="lista" id="historia"></div>
     </section>
 
-    <details>
-      <summary>Ustawienia trenera Gemini</summary>
-      <div class="srodek">
-        <label>Klucz API Gemini
-          <input id="kluczGemini" type="password" placeholder="Wklej klucz API" autocomplete="off">
-        </label>
-        <label>Model
-          <input id="modelGemini" value="gemini-2.5-flash" autocomplete="off">
-        </label>
-        <button id="zapiszUstawienia" type="button">Zapisz ustawienia</button>
-        <p class="podpis">Klucz zapisuje się tylko w tej przeglądarce na tym urządzeniu. Nie ma go w kodzie strony.</p>
-        <p class="status" id="statusUstawien"></p>
-      </div>
-    </details>
   </section>
 </main>
 
@@ -329,29 +315,12 @@ function render() {
   rysujWykres();
 }
 
-function ustawienia() {
-  return {
-    klucz: localStorage.getItem('2027:gemini-key') || '',
-    model: localStorage.getItem('2027:gemini-model') || 'gemini-2.5-flash'
-  };
-}
 async function zapytajGemini(prompt) {
-  const { klucz, model } = ustawienia();
-  if (!klucz) throw new Error('Najpierw wklej klucz API Gemini w ustawieniach na dole strony.');
-  const odpowiedz = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': klucz },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: 'Jesteś osobistym trenerem Kuby w aplikacji 2027. Mów po polsku, prosto i luźno, jak ziomek, bez korpo gadania, bez motywacyjnych cytatów i bez wykładów. Bądź konkretny i szczery, ale wspierający. Nie diagnozuj chorób i nie udawaj lekarza. Oceniaj nawyki, jedzenie i trening w kontekście glow upu oraz lepszej rutyny.' }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7, maxOutputTokens: 900 }
-    })
-  });
-  const dane = await odpowiedz.json().catch(() => ({}));
-  if (!odpowiedz.ok) throw new Error(dane?.error?.message || `Gemini zwróciło błąd ${odpowiedz.status}.`);
-  const tekst = dane?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
-  if (!tekst) throw new Error('Gemini nie zwróciło tekstu. Spróbuj jeszcze raz.');
-  return tekst;
+  const { data, error } = await supabase.functions.invoke('gemini-coach', { body: { prompt } });
+  if (error) throw new Error('Trener chwilowo niedostępny. Sprawdź, czy Supabase już wstał, i spróbuj jeszcze raz.');
+  if (data?.error) throw new Error(data.error);
+  if (!data?.tekst) throw new Error('Trener nie zwrócił tekstu. Spróbuj jeszcze raz.');
+  return data.tekst;
 }
 
 async function ocenPosilek(indeks, przycisk) {
@@ -420,12 +389,6 @@ Napisz po polsku, luźno i konkretnie. Struktura: krótka ocena dnia, co było g
   }
 });
 
-$('zapiszUstawienia').addEventListener('click', () => {
-  localStorage.setItem('2027:gemini-key', $('kluczGemini').value.trim());
-  localStorage.setItem('2027:gemini-model', $('modelGemini').value.trim() || 'gemini-2.5-flash');
-  $('statusUstawien').textContent = 'Zapisane na tym urządzeniu.';
-});
-
 $('formularzLogowania').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('statusLogowania').textContent = 'Loguję...';
@@ -446,9 +409,6 @@ async function odswiezSesje() {
   $('apka').classList.toggle('ukryte', !uzytkownik);
   if (uzytkownik) {
     wczytaj();
-    const { klucz, model } = ustawienia();
-    $('kluczGemini').value = klucz;
-    $('modelGemini').value = model;
     render();
   }
 }
